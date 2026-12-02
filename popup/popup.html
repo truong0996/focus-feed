@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/48.png" alt="" width="28" height="28">
+    <div class="title">FB Cleaner</div>
+    <label class="switch" title="Bật/tắt toàn bộ">
+      <input type="checkbox" id="enabled"><span></span>
+    </label>
+  </header>
+
+  <section class="stats">
+    <div><b id="total">0</b><small>đã ẩn</small></div>
+    <div><b id="c-sponsored">0</b><small>quảng cáo</small></div>
+    <div><b id="c-suggested">0</b><small>gợi ý</small></div>
+    <div><b id="c-reels">0</b><small>reels</small></div>
+  </section>
+
+  <section id="options"></section>
+
+  <footer>
+    <span>Thay đổi áp dụng ngay, không cần tải lại trang.</span>
+    <button id="reset" type="button">Xoá thống kê</button>
+  </footer>
+
+  <script src="../src/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

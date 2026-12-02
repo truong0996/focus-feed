@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "FB Cleaner – AD Blocker for Facebook",
+  "short_name": "FB Cleaner",
+  "version": "1.0.0",
+  "description": "Ẩn quảng cáo, Reels, bài gợi ý, PYMK, nhóm gợi ý... trên Facebook.",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup/popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
+      "js": ["src/page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
+      "js": ["src/settings.js", "src/bridge.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
