@@ -1,57 +1,59 @@
-# FB Cleaner – AD Blocker for Facebook
+# FB Cleaner - AD Blocker for Facebook
 
-Extension Chrome (Manifest V3) dọn dẹp Facebook, lấy cảm hứng từ "ESUIT | AD Blocker for Facebook™" (đã bị gỡ khỏi Chrome Web Store).
+A Chrome extension (Manifest V3) that cleans up Facebook. Inspired by "ESUIT | AD Blocker for Facebook™", which has been removed from the Chrome Web Store.
 
-## Tính năng
+## Features
 
-| Tuỳ chọn | Mặc định |
+| Option | Default |
 |---|---|
-| Quảng cáo (Sponsored) trên feed | bật |
-| Quảng cáo cột phải | bật |
-| Reels & video ngắn trên feed | bật |
-| Bài gợi ý (trang chưa theo dõi, nhóm chưa tham gia, "Suggested for you") | bật |
-| Những người bạn có thể biết (PYMK) | bật |
-| Nhóm gợi ý | bật |
-| Stories | tắt |
-| Nhắc sinh nhật | tắt |
-| Quảng cáo Marketplace | bật |
-| Ẩn hẳn Marketplace (tab & menu) | bật |
-| Clean mode (ẩn hẳn, không hiện dòng "đã ẩn…") | bật |
+| Sponsored posts in feed | on |
+| Right-column ads | on |
+| Reels & short videos in feed | on |
+| Suggested posts (pages you don't follow, groups you haven't joined, "Suggested for you") | on |
+| People You May Know | on |
+| Suggested groups | on |
+| Stories | on |
+| Birthday reminders | off |
+| Marketplace ads | on |
+| Hide Marketplace entirely (tab & menu) | on |
+| Clean mode (no "Hidden…" placeholder text) | on |
 
-Popup có công tắc tổng, thống kê số mục đã ẩn, và mọi thay đổi áp dụng ngay, không cần tải lại trang.
+The popup has a master switch, counters for hidden items, and every change applies instantly without reloading the page.
 
-## Cài đặt
+## Installation
 
-1. Mở `chrome://extensions`
-2. Bật **Developer mode** (góc trên bên phải)
-3. Bấm **Load unpacked** và chọn thư mục này
-4. Tải lại tab Facebook
+1. Open `chrome://extensions`
+2. Turn on **Developer mode** (top right)
+3. Click **Load unpacked** and select this folder
+4. Reload your Facebook tab
 
-> Nếu đang cài ESUIT thì nên tắt nó đi để hai extension không cùng can thiệp vào một chỗ.
+> If you also have ESUIT installed, disable it so the two extensions don't patch the same components.
 
-## Cách hoạt động
+## How it works
 
-Facebook đăng ký mọi module JS qua hàm toàn cục `__d(name, deps, factory)`.
-`src/page.js` chạy ở MAIN world tại `document_start`, cài setter cho `window.__d`
-trước khi script nào của Facebook chạy, rồi bọc factory của một số React component đã biết:
+Facebook registers every JS module through a global `__d(name, deps, factory)` function.
+`src/page.js` runs in the MAIN world at `document_start` and installs a setter on `window.__d`
+before any Facebook script runs. It then wraps the factories of a few known React components:
 
-- `CometFeedUnitErrorBoundary.react` – mỗi mục trên feed. Gate đọc dữ liệu từ Relay store
-  (`CometRelayEnvironment`) để phân loại:
-  - quảng cáo: `sponsored_data` khác null
+- `CometFeedUnitErrorBoundary.react` wraps each feed item. The gate reads the item's data from the Relay store
+  (`CometRelayEnvironment`) to classify it:
+  - ads: `sponsored_data` is not null
   - Reels: `ShowcaseFeedUnit` / `showcase_story_type = SHOWCASE_SHORT_VIDEO`
-  - PYMK: `PaginatedPeopleYouMayKnowFeedUnit`
-  - bài gợi ý (chỉ ở trang chủ): tác giả là trang có `subscribe_status = CAN_SUBSCRIBE`,
-    bài trong nhóm có `viewer_forum_join_state = CAN_JOIN`, hoặc có `story_header`
-  - Mục bị ẩn vẫn được mount nhưng vô hình, để cơ chế phân trang của feed không bị kẹt.
-- `CometAdsSideFeedUnit.react`, `CometHomeRightRailUnit.react` – quảng cáo cột phải
-- `StoriesTrayRectangularRoot.react` – khay Stories
-- `CometMarketplaceAdCard.react`, `CometMarketplaceAdUpsellCard.react` – quảng cáo Marketplace
-- `FriendingCometFeedPYMKHScroll.react`, `CometReelsFeedUnitStrategy.react`, …
+  - People You May Know: `PaginatedPeopleYouMayKnowFeedUnit`
+  - suggested posts (home feed only): the author is a page with `subscribe_status = CAN_SUBSCRIBE`,
+    the post is in a group with `viewer_forum_join_state = CAN_JOIN`, or the post has a `story_header`
+  - Hidden items stay mounted but invisible, so the feed's pagination logic doesn't stall.
+- `CometAdsSideFeedUnit.react` and `CometHomeRightRailUnit.react` handle right-column ads
+- `StoriesTrayRectangularRoot.react` handles the Stories tray
+- `CometMarketplaceAdCard.react` and `CometMarketplaceAdUpsellCard.react` handle Marketplace ads
+- `FriendingCometFeedPYMKHScroll.react`, `CometReelsFeedUnitStrategy.react` and a few others
 
-`src/bridge.js` (isolated world) chuyển cài đặt từ `chrome.storage.sync` vào trang và gom bộ đếm.
+Marketplace entry points (the top tab and the left menu item) are hidden with CSS.
 
-Debug: thêm `?fbc_debug=1` vào URL Facebook để xem log trong console.
+`src/bridge.js` runs in the isolated world. It passes settings from `chrome.storage.sync` into the page and collects the counters.
 
-Facebook đổi tên module thường xuyên. Nếu một tính năng ngừng hoạt động, mở console với
-`?fbc_debug=1` và kiểm tra dòng `patched …`, rồi tìm tên module mới bằng
+Debugging: add `?fbc_debug=1` to a Facebook URL to see logs in the console.
+
+Facebook renames modules regularly. If a feature stops working, open the console with
+`?fbc_debug=1` and look for the `patched …` lines. To find the new module name, run
 `Object.keys(require('__debug').modulesMap)`.

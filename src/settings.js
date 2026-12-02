@@ -1,16 +1,16 @@
 // Shared by bridge.js (content script) and popup.
 globalThis.FBC_SETTINGS = [
-  { key: "sponsored",   label: "Quảng cáo (Sponsored) trên feed", def: true },
-  { key: "rightAds",    label: "Quảng cáo cột phải",                def: true },
-  { key: "reels",       label: "Reels & video ngắn",                def: true },
-  { key: "suggested",   label: "Bài gợi ý (Suggested for you / Theo dõi / Tham gia)", def: true },
-  { key: "pymk",        label: "Những người bạn có thể biết",       def: true },
-  { key: "groups",      label: "Nhóm gợi ý",                         def: true },
+  { key: "sponsored",   label: "Sponsored posts in feed",        def: true },
+  { key: "rightAds",    label: "Right-column ads",                def: true },
+  { key: "reels",       label: "Reels & short videos",            def: true },
+  { key: "suggested",   label: "Suggested posts (Suggested for you / Follow / Join)", def: true },
+  { key: "pymk",        label: "People You May Know",             def: true },
+  { key: "groups",      label: "Suggested groups",                 def: true },
   { key: "stories",     label: "Stories",                            def: true },
-  { key: "birthdays",   label: "Nhắc sinh nhật",                     def: false },
-  { key: "marketAds",   label: "Quảng cáo Marketplace",              def: true },
-  { key: "marketplace", label: "Ẩn hẳn Marketplace (tab & menu)",   def: true },
-  { key: "clean",       label: "Clean mode (ẩn hẳn, không hiện dòng “Đã ẩn…”)", def: true }
+  { key: "birthdays",   label: "Birthday reminders",               def: false },
+  { key: "marketAds",   label: "Marketplace ads",                  def: true },
+  { key: "marketplace", label: "Hide Marketplace entirely (tab & menu)", def: true },
+  { key: "clean",       label: "Clean mode (no \"Hidden…\" placeholder text)", def: true }
 ];
 
 globalThis.fbcDefaults = function () {

@@ -1,4 +1,4 @@
-// FB Cleaner — page (MAIN world) script.
+// FB Cleaner - page (MAIN world) script.
 //
 // How it works:
 // Facebook ships its UI as thousands of small modules registered through a global
@@ -6,7 +6,7 @@
 // before any Facebook script runs, so every module definition passes through us.
 // For a handful of known React components (feed unit, right-rail ad, stories tray...)
 // we wrap the module factory and swap the component it exports for a "gate"
-// component that decides — using the Relay store data behind the feed unit —
+// component that decides, using the Relay store data behind the feed unit,
 // whether to render the original component or hide it.
 (function () {
   "use strict";
@@ -150,8 +150,8 @@
   // ---------------------------------------------------------------- react helpers
   function R() { return window.require("react"); }
   var LABELS = {
-    sponsored: "quảng cáo", reels: "Reels", suggested: "bài gợi ý", pymk: "Những người bạn có thể biết",
-    groups: "nhóm gợi ý", stories: "Stories", birthdays: "sinh nhật", marketAds: "quảng cáo Marketplace", rightAds: "quảng cáo"
+    sponsored: "sponsored post", reels: "Reels", suggested: "suggested post", pymk: "People You May Know",
+    groups: "suggested groups", stories: "Stories", birthdays: "birthdays", marketAds: "Marketplace ad", rightAds: "ad"
   };
   var HIDDEN_BOX = { position: "absolute", left: 0, top: 0, width: 1, height: 1, maxWidth: 1, maxHeight: 1,
     overflow: "hidden", opacity: 0, pointerEvents: "none", userSelect: "none", zIndex: -1 };
@@ -161,7 +161,7 @@
   function hiddenFeedUnit(type, original) {
     var h = R().createElement;
     return h(R().Fragment, null,
-      settings.clean ? null : h("div", { style: { padding: "10px 16px", color: "var(--secondary-text)", opacity: 0.6, fontSize: 13 } }, "FB Cleaner: đã ẩn " + LABELS[type]),
+      settings.clean ? null : h("div", { style: { padding: "10px 16px", color: "var(--secondary-text)", opacity: 0.6, fontSize: 13 } }, "FB Cleaner: hidden " + LABELS[type]),
       h("div", { style: { position: "relative" } }, h("div", { style: HIDDEN_BOX, "aria-hidden": true }, original)));
   }
 
