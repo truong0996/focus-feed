@@ -98,6 +98,21 @@ globalThis.FOCUS_SITES = [
     ]
   },
   {
+    id: "reddit",
+    label: "Reddit",
+    hosts: ["reddit.com"],
+    settings: [
+      { key: "rdPromoted",  label: "Hide promoted posts",                       def: true,
+        hint: "Replaces the Reddit Promoted Ad Blocker extension (old.reddit.com too)." },
+      { key: "rdFollowing", label: "Following only (hide For You)",             def: true,
+        hint: "Switches Home to Following once; Reddit remembers it." },
+      { key: "rdPopular",   label: "Hide Popular, News & Explore (menu & pages, r/all too)", def: true },
+      { key: "rdTrending",  label: "Hide Trending searches",                    def: true },
+      { key: "rdRecent",    label: "Hide Recent posts (right sidebar)",         def: true },
+      { key: "rdRelated",   label: "Hide related posts & answers on post pages", def: true }
+    ]
+  },
+  {
     id: "ytmusic",
     label: "YouTube Music",
     hosts: ["music.youtube.com"],

@@ -1,6 +1,6 @@
-# Focus Feed - Facebook, Instagram, Threads, X, YouTube & YouTube Music
+# Focus Feed - Facebook, Instagram, Threads, X, Reddit, YouTube & YouTube Music
 
-*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook, Instagram, Threads, X and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
+*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook, Instagram, Threads, X, Reddit and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
 "ESUIT | AD Blocker for Facebook™" (removed from the Chrome Web Store); the YouTube part replaces a handful of
 small single-purpose extensions (feed/Shorts hiding, column count, Picture-in-Picture). The YouTube Music part is
 the former standalone "YTM Premium UX" extension.
@@ -66,6 +66,20 @@ Promoted posts aren't handled: uBlock Origin (Lite) already removes them from X'
 | Hide Grok (nav item, drawer, Grok button on posts) | on |
 | Hide like / repost / view counts | off |
 
+### Reddit
+
+Ads are left to uBlock Origin, except the `.promotedlink` rule, which replaces the "Reddit Promoted Ad Blocker"
+extension.
+
+| Option | Default |
+|---|---|
+| Hide promoted posts (`.promotedlink`, new and old Reddit) | on |
+| Following only (switches Home to Following once, hides the For You tab) | on |
+| Hide Popular, News & Explore (left menu, and those pages plus r/all show a placeholder) | on |
+| Hide Trending searches (search dropdown) | on |
+| Hide Recent posts (right sidebar) | on |
+| Hide related posts & answers on post pages | on |
+
 ### YouTube
 
 | Option | Default |
@@ -104,7 +118,7 @@ The popup has a master switch, a vertical tab per site (it opens on the site you
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)
 3. Click **Load unpacked** and select this folder
-4. Reload your Facebook / Instagram / Threads / X / YouTube / YouTube Music tabs
+4. Reload your Facebook / Instagram / Threads / X / Reddit / YouTube / YouTube Music tabs
 
 ### Same settings on every computer
 
@@ -120,7 +134,7 @@ computers for extensions with the same ID, unpacked ones included. On a new comp
 
 To update later: `git pull`, then click the reload icon on the extension in `chrome://extensions`.
 
-> If you also have ESUIT, Disable FB Auto-Refresh, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
+> If you also have ESUIT, Reddit Promoted Ad Blocker, Disable FB Auto-Refresh, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
 > fight over the same elements.
 
 ## How it works
@@ -156,6 +170,15 @@ unwanted entries through the response filter, so they're never rendered. Everyth
 `src/x/content.js` keyed on X's `data-testid` hooks (`sidebarColumn`, `trend`, `news_sidebar`, `UserCell`, …) and
 on `<html data-focus-x="home|explore|other">`. X remembers the selected Home tab, so "Following only" clicks the
 Following tab once and hides For you.
+
+### Reddit
+
+`src/reddit/content.js` (isolated world) is CSS keyed on Reddit's custom elements (`shreddit-feed-tabs`,
+`recent-posts`, …) and on `<html data-focus-rd="home|blocked|other">`, kept in sync through the Navigation API.
+The left menu's top section (`left-nav-top-section`) and the search dropdown (`reddit-search-large`) render in
+open shadow roots that page CSS can't reach, so a `<style>` is added inside those roots (and re-added if Reddit
+re-creates them). Reddit remembers the selected Home tab, so "Following only" clicks the Following tab once. On
+old.reddit.com only the promoted-post rule applies.
 
 ### Response filter
 

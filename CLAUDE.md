@@ -15,6 +15,7 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 | `src/instagram/` | `content.js` (isolated, CSS keyed on `<html data-focus-ig>`), `page.js` (MAIN, story seen blocking). |
 | `src/threads/` | `content.js` (isolated, Following redirect + Trending CSS), `page.js` (MAIN, drops sponsored/suggested feed edges from GraphQL and the server-rendered first page). |
 | `src/x/` | `content.js` (isolated, CSS keyed on `data-testid` + `<html data-focus-x>`, Following tab), `page.js` (MAIN, drops timeline entries by `entryId`). |
+| `src/reddit/` | `content.js` (isolated, CSS + styles injected into the nav/search shadow roots, Following tab, Popular/News/Explore page block). |
 | `src/youtube/` | `content.js` (isolated, CSS + redirects + PiP), `page.js` (MAIN, strips Mixes from `yt-navigate`). |
 | `src/ytmusic/` | `page.js` (MAIN, original YTM Premium UX code, keep as is), `bridge.js` (settings → localStorage). |
 | `src/background.js` | Service worker (`importScripts("settings.js")`), Facebook tab keepalive. |
