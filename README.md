@@ -1,6 +1,6 @@
-# Focus Feed - Facebook, Instagram, YouTube & YouTube Music
+# Focus Feed - Facebook, Instagram, Threads, X, YouTube & YouTube Music
 
-*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook, Instagram and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
+*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook, Instagram, Threads, X and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
 "ESUIT | AD Blocker for Facebook™" (removed from the Chrome Web Store); the YouTube part replaces a handful of
 small single-purpose extensions (feed/Shorts hiding, column count, Picture-in-Picture). The YouTube Music part is
 the former standalone "YTM Premium UX" extension.
@@ -42,6 +42,30 @@ Same feature set as [Antigram](https://github.com/aymyo/antigram) (MIT), reimple
 | Hide Threads links | on |
 | Open the Following feed instead of For you | off |
 
+### Threads
+
+| Option | Default |
+|---|---|
+| Hide sponsored posts | on |
+| Hide Suggested for you (account carousel in the feed) | on |
+| Open the Following feed instead of For you | on |
+| Hide Trending, topics & follow suggestions (right sidebar and Search page; search still works) | on |
+
+### X
+
+Promoted posts aren't handled: uBlock Origin (Lite) already removes them from X's API responses.
+
+| Option | Default |
+|---|---|
+| Following only (switches Home to Following once, hides the For you tab) | on |
+| Hide Trending & Today's News (sidebar) | on |
+| Hide the Explore feed (the search box stays, search results are untouched) | on |
+| Hide Who to follow (sidebar, timeline modules, Follow nav item) | on |
+| Hide Discover more under posts | on |
+| Hide Premium upsells | on |
+| Hide Grok (nav item, drawer, Grok button on posts) | on |
+| Hide like / repost / view counts | off |
+
 ### YouTube
 
 | Option | Default |
@@ -80,7 +104,7 @@ The popup has a master switch, a vertical tab per site (it opens on the site you
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)
 3. Click **Load unpacked** and select this folder
-4. Reload your Facebook / Instagram / YouTube / YouTube Music tabs
+4. Reload your Facebook / Instagram / Threads / X / YouTube / YouTube Music tabs
 
 ### Same settings on every computer
 
@@ -109,6 +133,37 @@ To update later: `git pull`, then click the reload icon on the extension in `chr
 fallback). All hiding is CSS keyed on that attribute plus stable hooks: `a[href="/reels/"]`, `a[href="/explore/"]`,
 `[data-pagelet=story_tray]`, `[role=main] article`, `a[href^="/explore/people/"]`. The Following feed is
 `/?variant=following`.
+
+### Threads
+
+Feeds (For you, Following, custom feeds) are lists of `XDTFeedItem` edges. `src/threads/page.js` (MAIN world)
+drops two kinds of edge: sponsored posts (the post's `injected` field holds the ad metadata; it's `null` on
+organic posts) and the "Suggested for you" carousel (an edge with `suggested_users` and no post). Later pages
+come from GraphQL `…Feed…` queries and are edited through the response filter in
+`src/common/request-guard.js`; the first page is server-rendered into `<script type="application/json">` tags,
+which a `MutationObserver` edits as the parser inserts them, before Threads' own scripts read them.
+
+`src/threads/content.js` (isolated world) redirects `/` to `/following` (a full load is replaced before anything
+renders; clicks on Home links are turned into a click on the Following link so they stay in-app), and hides the
+Trending lists with CSS keyed on their `serp_type=trends` links (the sidebar list also holds "Follow
+suggestions").
+
+### X
+
+X builds every timeline from GraphQL responses whose `instructions[].entries[]` carry an `entryId` naming what
+they are (`tweet-…`, `who-to-follow-…`, `tweetdetailrelatedtweets-…`). `src/x/page.js` (MAIN world) drops the
+unwanted entries through the response filter, so they're never rendered. Everything else is CSS in
+`src/x/content.js` keyed on X's `data-testid` hooks (`sidebarColumn`, `trend`, `news_sidebar`, `UserCell`, …) and
+on `<html data-focus-x="home|explore|other">`. X remembers the selected Home tab, so "Following only" clicks the
+Following tab once and hides For you.
+
+### Response filter
+
+`src/common/request-guard.js` also lets a page script edit JSON responses before the page reads them:
+`__focusGuard.filter(match(url, body), edit(json))`. It hooks `fetch` and the XHR `responseText` / `response`
+getters (only once a filter is registered, so Facebook and Instagram keep the native getters), understands
+Meta's `for (;;);` prefix and one-object-per-line streamed payloads, and only re-serializes a response when an
+edit changed something. `__focusGuard.filtered` in the page's console lists recent edits.
 
 ### Anonymous stories (Facebook and Instagram)
 

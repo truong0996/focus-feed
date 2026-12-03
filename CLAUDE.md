@@ -1,6 +1,6 @@
 # Focus Feed: notes for Claude
 
-Personal Chrome MV3 extension (unpacked) that cleans up Facebook, Instagram, YouTube and YouTube Music.
+Personal Chrome MV3 extension (unpacked) that cleans up Facebook, Instagram, Threads, X, YouTube and YouTube Music.
 No build step, no dependencies, no tests: plain ES5-style JS loaded straight from this folder.
 `README.md` documents every feature and how it works; read it before changing a site.
 
@@ -10,9 +10,11 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 |---|---|
 | `manifest.json` | Content script wiring per site and world. Bump `version` for user-visible changes. Never change or remove `key` (see below). |
 | `src/settings.js` | Single source of truth for settings: `FOCUS_SITES` (popup tabs + settings), `FOCUS_SETTINGS`, `focusDefaults()`. Shared by content scripts, popup and service worker. |
-| `src/common/request-guard.js` | MAIN world: wraps `fetch`/XHR so page scripts can veto requests (anonymous stories). |
+| `src/common/request-guard.js` | MAIN world: wraps `fetch`/XHR so page scripts can veto requests (anonymous stories) and edit JSON responses (`filter` + `prune`, used by Threads and X). |
 | `src/facebook/` | `page.js` (MAIN, hooks Facebook's `__d` module loader), `bridge.js` (isolated, settings → page), `keepalive.js` (anti auto-refresh). |
 | `src/instagram/` | `content.js` (isolated, CSS keyed on `<html data-focus-ig>`), `page.js` (MAIN, story seen blocking). |
+| `src/threads/` | `content.js` (isolated, Following redirect + Trending CSS), `page.js` (MAIN, drops sponsored/suggested feed edges from GraphQL and the server-rendered first page). |
+| `src/x/` | `content.js` (isolated, CSS keyed on `data-testid` + `<html data-focus-x>`, Following tab), `page.js` (MAIN, drops timeline entries by `entryId`). |
 | `src/youtube/` | `content.js` (isolated, CSS + redirects + PiP), `page.js` (MAIN, strips Mixes from `yt-navigate`). |
 | `src/ytmusic/` | `page.js` (MAIN, original YTM Premium UX code, keep as is), `bridge.js` (settings → localStorage). |
 | `src/background.js` | Service worker (`importScripts("settings.js")`), Facebook tab keepalive. |
@@ -32,6 +34,8 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 - **CSS pitfalls:** never nest `:has()` inside `:has()` (it invalidates the whole selector list, silently).
   Sites keep the old page on screen for a few hundred ms after the URL changes, so URL-keyed hiding can flash.
 - **Identifiers** use the `focus` prefix (`__focus*` globals, `focus-*` ids/attributes, `[Focus Feed]` logs).
+- **Don't duplicate uBlock Origin Lite.** The user runs it (ublock-filters, easylist, easyprivacy lists); it
+  already removes X promoted posts. Check its rulesets before adding ad blocking for a site.
 - Third-party code: other extensions the user owns are reference only; don't copy code from non-MIT sources.
 
 ## Line endings

@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Focus Feed - Facebook, Instagram, YouTube & YouTube Music",
+  "name": "Focus Feed - Facebook, Instagram, Threads, X, YouTube & YouTube Music",
   "short_name": "Focus Feed",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqyPBvheejMW+G1onSBJ9miP8vWvWvTkY/noq0zgCIbxQnHQ1F90LN0wFY5B+OI5yIcAwzvxdYylvTysT10Pin6/Tlrdy5148fnFZkn6uiexXFZW8e+zY5zBbw2h2ajDRh3/2VLY1/ab+m7w6MOt27fd3lJaTzSCDYmh1ORL3+Qkpmuu8K7uKIw0kRiTqZYhLWO6n9ihKPnR99TdF+mEq6Kn3aGFE/vtpDYyKBYMHhGC+UVgwGeZjXe9zdY06E3h6F1XBcQtZ7gKJETv7ohZqYV3rWfiaNsLU5WxxSrZfLAIzuWW3CDkZM/92LgxU8WzI+kYjbsJzFsKBTeY/HTGd7QIDAQAB",
-  "description": "Hide ads, Reels, suggested posts and Stories on Facebook; Reels, Explore and suggestions on Instagram; hide Shorts, recommendations and distractions on YouTube; play songs instead of music videos on YouTube Music.",
+  "description": "Hide ads, Reels, suggested posts and Stories on Facebook; Reels, Explore and suggestions on Instagram; ads, suggestions and For you on Threads; For you, trends, Who to follow and Grok on X; hide Shorts, recommendations and distractions on YouTube; play songs instead of music videos on YouTube Music.",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_popup": "popup/popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "permissions": ["storage"],
@@ -12,6 +12,8 @@
   "host_permissions": [
     "https://www.facebook.com/*", "https://web.facebook.com/*",
     "https://www.instagram.com/*",
+    "https://www.threads.com/*", "https://www.threads.net/*",
+    "https://x.com/*", "https://twitter.com/*",
     "https://www.youtube.com/*", "https://m.youtube.com/*", "https://music.youtube.com/*"
   ],
   "content_scripts": [
@@ -35,6 +37,28 @@
     {
       "matches": ["https://www.instagram.com/*"],
       "js": ["src/settings.js", "src/instagram/content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.threads.com/*", "https://www.threads.net/*"],
+      "js": ["src/common/request-guard.js", "src/threads/page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.threads.com/*", "https://www.threads.net/*"],
+      "js": ["src/settings.js", "src/threads/content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/common/request-guard.js", "src/x/page.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["src/settings.js", "src/x/content.js"],
       "run_at": "document_start"
     },
     {

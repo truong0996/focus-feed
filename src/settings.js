@@ -70,6 +70,34 @@ globalThis.FOCUS_SITES = [
     ]
   },
   {
+    id: "threads",
+    label: "Threads",
+    hosts: ["threads.com", "threads.net"],
+    settings: [
+      { key: "thAds",       label: "Hide sponsored posts",                  def: true },
+      { key: "thSuggested", label: "Hide Suggested for you (accounts)",     def: true },
+      { key: "thFollowing", label: "Open the Following feed instead of For you", def: true },
+      { key: "thTrends",    label: "Hide Trending, topics & follow suggestions", def: true,
+        hint: "Right sidebar and Search page. Search itself still works." }
+    ]
+  },
+  {
+    id: "x",
+    label: "X",
+    hosts: ["x.com", "twitter.com"],
+    settings: [
+      { key: "xFollowing",   label: "Following only (hide For you)",        def: true,
+        hint: "Switches Home to Following once; X remembers it." },
+      { key: "xTrends",      label: "Hide Trending & Today's News",         def: true },
+      { key: "xExplore",     label: "Hide Explore feed (search still works)", def: true },
+      { key: "xWhoToFollow", label: "Hide Who to follow",                   def: true },
+      { key: "xDiscover",    label: "Hide Discover more under posts",       def: true },
+      { key: "xPremium",     label: "Hide Premium upsells",                 def: true },
+      { key: "xGrok",        label: "Hide Grok",                            def: true },
+      { key: "xMetrics",     label: "Hide like / repost / view counts",     def: false }
+    ]
+  },
+  {
     id: "ytmusic",
     label: "YouTube Music",
     hosts: ["music.youtube.com"],
