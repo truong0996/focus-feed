@@ -1,6 +1,6 @@
-# Focus Feed - Facebook, YouTube & YouTube Music
+# Focus Feed - Facebook, Instagram, YouTube & YouTube Music
 
-*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
+*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook, Instagram and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
 "ESUIT | AD Blocker for Facebook™" (removed from the Chrome Web Store); the YouTube part replaces a handful of
 small single-purpose extensions (feed/Shorts hiding, column count, Picture-in-Picture). The YouTube Music part is
 the former standalone "YTM Premium UX" extension.
@@ -22,6 +22,21 @@ the former standalone "YTM Premium UX" extension.
 | Marketplace ads | on |
 | Hide Marketplace entirely (tab & menu) | on |
 | Clean mode (no "Hidden…" placeholder text) | on |
+
+### Instagram
+
+Same feature set as [Antigram](https://github.com/aymyo/antigram) (MIT), reimplemented with CSS injected at
+`document_start` so nothing flashes before it's hidden.
+
+| Option | Default |
+|---|---|
+| Hide Reels (nav tab, profile tab, and the Reels page) | off |
+| Hide Explore (nav tab and the Explore page) | off |
+| Hide Stories (home tray and story pages) | off |
+| Hide posts on the Home feed | off |
+| Hide Suggested for you | on |
+| Hide Threads links | on |
+| Open the Following feed instead of For you | off |
 
 ### YouTube
 
@@ -60,12 +75,18 @@ The popup has a master switch, a vertical tab per site (it opens on the site you
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)
 3. Click **Load unpacked** and select this folder
-4. Reload your Facebook / YouTube / YouTube Music tabs
-
-> If you also have ESUIT, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
-> fight over the same elements.
+4. Reload your Facebook / Instagram / YouTube / YouTube Music tabs
 
 ## How it works
+
+### Instagram
+
+`src/instagram/content.js` runs in the isolated world at `document_start`. It mirrors the current page kind
+(`home`, `reels`, `explore`, `stories`, `other`) into `<html data-focus-ig>` and keeps it in sync with Instagram's
+`pushState` navigation through the Navigation API's `currententrychange` event (a 500 ms URL check is the
+fallback). All hiding is CSS keyed on that attribute plus stable hooks: `a[href="/reels/"]`, `a[href="/explore/"]`,
+`[data-pagelet=story_tray]`, `[role=main] article`, `a[href^="/explore/people/"]`. The Following feed is
+`/?variant=following`.
 
 ### YouTube
 

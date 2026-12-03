@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Focus Feed - Facebook, YouTube & YouTube Music",
+  "name": "Focus Feed - Facebook, Instagram, YouTube & YouTube Music",
   "short_name": "Focus Feed",
-  "version": "2.0.0",
-  "description": "Hide ads, Reels, suggested posts and Stories on Facebook; hide Shorts, recommendations and distractions on YouTube; play songs instead of music videos on YouTube Music.",
+  "version": "2.1.0",
+  "description": "Hide ads, Reels, suggested posts and Stories on Facebook; Reels, Explore and suggestions on Instagram; hide Shorts, recommendations and distractions on YouTube; play songs instead of music videos on YouTube Music.",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_popup": "popup/popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "permissions": ["storage"],
   "host_permissions": [
     "https://www.facebook.com/*", "https://web.facebook.com/*",
+    "https://www.instagram.com/*",
     "https://www.youtube.com/*", "https://m.youtube.com/*", "https://music.youtube.com/*"
   ],
   "content_scripts": [
@@ -21,6 +22,11 @@
     {
       "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
       "js": ["src/settings.js", "src/facebook/bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.instagram.com/*"],
+      "js": ["src/settings.js", "src/instagram/content.js"],
       "run_at": "document_start"
     },
     {

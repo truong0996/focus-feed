@@ -46,6 +46,20 @@ globalThis.FOCUS_SITES = [
     ]
   },
   {
+    id: "instagram",
+    label: "Instagram",
+    hosts: ["instagram.com"],
+    settings: [
+      { key: "igReels",     label: "Hide Reels (tab & page)",          def: false },
+      { key: "igExplore",   label: "Hide Explore (tab & page)",        def: false },
+      { key: "igStories",   label: "Hide Stories",                     def: false },
+      { key: "igPosts",     label: "Hide posts on the Home feed",      def: false },
+      { key: "igSuggested", label: "Hide Suggested for you",           def: true },
+      { key: "igThreads",   label: "Hide Threads links",               def: true },
+      { key: "igFollowing", label: "Open the Following feed instead of For you", def: false }
+    ]
+  },
+  {
     id: "ytmusic",
     label: "YouTube Music",
     hosts: ["music.youtube.com"],
