@@ -42,6 +42,16 @@
         "yt-chip-cloud-chip-renderer:has(a[href*='shorts'])", "yt-tab-shape[tab-title=Shorts]"
       ].join(",") + "{display:none!important}";
     }
+    if (on("ytMix")) {
+      // Plain music videos link into a Mix too, so links can't tell a Mix card apart. A Mix card is a
+      // collection lockup (stacked thumbnail) whose content id is an RD list; RDCLAK lists are curated
+      // playlists, not Mixes. (No nested :has() here: that makes the whole selector list invalid.)
+      var mix = ":has(yt-collection-thumbnail-view-model):has([class*='content-id-RD']:not([class*='content-id-RDCLAK']))";
+      css += [
+        "ytd-rich-item-renderer" + mix, "yt-lockup-view-model" + mix,
+        "ytd-radio-renderer", "ytd-compact-radio-renderer"
+      ].join(",") + "{display:none!important}";
+    }
     if (on("ytShelves")) css += "ytd-browse[page-subtype=home] ytd-rich-section-renderer{display:none!important}";
     if (on("ytRelated")) {
       css += "ytd-watch-flexy #related,ytd-watch-next-secondary-results-renderer{display:none!important}";
@@ -101,6 +111,29 @@
   function isHome() { return location.pathname === "/"; }
   function maybeRedirectHome() {
     if (on("ytRedirectSubs") && isHome()) location.replace("/feed/subscriptions");
+  }
+
+  // ---------------------------------------------------------------- mixes
+  // A Mix is a watch URL whose list starts with RD (RDCLAK5uy... are curated playlists, not Mixes).
+  // In-page clicks are rewritten before navigating by src/youtube/page.js (MAIN world), which reads
+  // <html data-focus-yt-nomix>. Whatever still lands on a Mix URL (a link opened in a new tab, a pasted
+  // URL) is reloaded here as the plain video: same v and t, no list.
+  function mixFreeUrl(href) {
+    var u;
+    try { u = new URL(href, location.href); } catch (_) { return null; }
+    if (u.hostname !== location.hostname || u.pathname !== "/watch") return null;
+    var list = u.searchParams.get("list") || "";
+    var isMix = (/^RD/.test(list) && !/^RDCLAK/.test(list)) || u.searchParams.get("start_radio") === "1";
+    if (!isMix) return null;
+    ["list", "index", "start_radio", "pp", "playnext"].forEach(function (k) { u.searchParams.delete(k); });
+    return u.href;
+  }
+  function leaveMix() {
+    document.documentElement.toggleAttribute("data-focus-yt-nomix", on("ytMix"));
+    if (!on("ytMix")) return false;
+    var clean = mixFreeUrl(location.href);
+    if (clean) location.replace(clean);
+    return !!clean;
   }
 
   // ---------------------------------------------------------------- picture-in-picture
@@ -173,6 +206,7 @@
     if (blocked) return;
     if (applyBlock()) { blocked = true; return; }
     updateCss();
+    if (leaveMix()) return;
     maybeRedirectHome();
     ensurePipButton();
     updateAutoPip();
@@ -181,6 +215,7 @@
   function load() {
     chrome.storage.sync.get(focusDefaults(), function (s) { settings = s; apply(); });
   }
+  document.documentElement.toggleAttribute("data-focus-yt-nomix", on("ytMix")); // defaults until storage loads
   updateCss();
   load();
   chrome.storage.onChanged.addListener(function (changes, area) {
@@ -196,6 +231,8 @@
   // YouTube SPA navigation.
   document.addEventListener("yt-navigate-finish", function () {
     if (blocked) return;
+    // Mixes YouTube enters without a link click (e.g. from a playlist panel or a script) end up here.
+    if (leaveMix()) return;
     maybeRedirectHome();
     ensurePipButton();
     updateAutoPip();

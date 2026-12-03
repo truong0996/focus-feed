@@ -37,6 +37,8 @@ globalThis.FOCUS_SITES = [
       { key: "ytRedirectSubs", label: "Open Subscriptions instead of Home",     def: false },
       { key: "ytHomeFeed",     label: "Hide Home feed recommendations",         def: false },
       { key: "ytShorts",       label: "Hide Shorts",                            def: true },
+      { key: "ytMix",          label: "Hide Mixes",                             def: true,
+        hint: "Hides Mix playlists and opens links into a Mix as a single video. YouTube Music is unchanged." },
       { key: "ytShelves",      label: "Hide Breaking News & other Home shelves", def: true },
       { key: "ytRelated",      label: "Hide Up Next / related videos",          def: false },
       { key: "ytEndCards",     label: "Hide end-screen video suggestions",      def: true },

@@ -50,6 +50,7 @@ Same feature set as [Antigram](https://github.com/aymyo/antigram) (MIT), reimple
 | Open Subscriptions instead of Home | off |
 | Hide Home feed recommendations | off |
 | Hide Shorts (shelves, grid items, search results, sidebar entry, chips) | on |
+| Hide Mixes (Mix cards, and clicking a music video opens just that video instead of a Mix) | on |
 | Hide Breaking News & other Home shelves | on |
 | Hide Up Next / related videos | off |
 | Hide end-screen video suggestions | on |
@@ -96,8 +97,7 @@ computers for extensions with the same ID, unpacked ones included. On a new comp
 To update later: `git pull`, then click the reload icon on the extension in `chrome://extensions`.
 
 > If you also have ESUIT, Disable FB Auto-Refresh, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
-> fight over the same elements. J2TEAM Security can stay, but its "block seen story" and "prevent feed reload"
-> options duplicate Focus Feed and can be turned off.
+> fight over the same elements.
 
 ## How it works
 
@@ -127,6 +127,14 @@ rebuilt from the settings and keyed on attributes YouTube already sets (`page-su
 `a[href^="/shorts/"]`, …), so it keeps working across YouTube's SPA navigation without scanning the page.
 Blocking, the Subscriptions redirect (`yt-navigate-finish`) and Picture-in-Picture (a button injected into
 `.ytp-right-controls`, `Alt+P`, and a `mediaSession` `enterpictureinpicture` handler for auto PiP) are done in JS.
+
+Hide Mixes: YouTube links most music videos straight into a Mix (`watch?v=X&list=RDX&start_radio=1`), even plain
+search results, so links can't be used to spot Mix cards. Mix cards are collection lockups whose content id is an
+`RD…` list (`RDCLAK…` curated playlists are left alone) and are hidden with CSS. `src/youtube/page.js` (MAIN world)
+listens for YouTube's `yt-navigate` event in the capture phase and removes the Mix (`playlistId`, `index`,
+`params`, and the `list`/`start_radio`/`pp` URL parameters) from the endpoint before the router loads it, so the
+click stays a fast in-page navigation to the plain video. A Mix URL opened directly (new tab, pasted link) is
+reloaded without the Mix by `src/youtube/content.js`. YouTube Music isn't affected.
 
 ### YouTube Music
 
