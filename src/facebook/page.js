@@ -1,4 +1,4 @@
-// FB Cleaner - page (MAIN world) script.
+// Focus Feed - page (MAIN world) script.
 //
 // How it works:
 // Facebook ships its UI as thousands of small modules registered through a global
@@ -10,11 +10,11 @@
 // whether to render the original component or hide it.
 (function () {
   "use strict";
-  if (window.__fbcInstalled) return;
-  window.__fbcInstalled = true;
+  if (window.__focusInstalled) return;
+  window.__focusInstalled = true;
 
-  var DEBUG = /[?&]fbc_debug\b/.test(location.search);
-  function log() { if (DEBUG) console.log.apply(console, ["[FB Cleaner]"].concat([].slice.call(arguments))); }
+  var DEBUG = /[?&]focus_debug\b/.test(location.search);
+  function log() { if (DEBUG) console.log.apply(console, ["[Focus Feed]"].concat([].slice.call(arguments))); }
 
   // ---------------------------------------------------------------- settings
   var settings = {
@@ -26,14 +26,14 @@
   function subscribe(fn) { listeners.add(fn); return function () { listeners.delete(fn); }; }
   function getVersion() { return version; }
 
-  document.addEventListener("fbc:settings", function (e) {
+  document.addEventListener("focus:settings", function (e) {
     try { Object.assign(settings, JSON.parse(e.detail)); } catch (_) { return; }
     version++;
     updateCss();
     listeners.forEach(function (fn) { fn(); });
     log("settings", settings);
   });
-  document.dispatchEvent(new CustomEvent("fbc:ready"));
+  document.dispatchEvent(new CustomEvent("focus:ready"));
 
   function on(key) { return settings.enabled && !!settings[key]; }
 
@@ -43,7 +43,7 @@
     var k = type + ":" + id;
     if (counted.has(k)) return;
     counted.add(k);
-    document.dispatchEvent(new CustomEvent("fbc:removed", { detail: type }));
+    document.dispatchEvent(new CustomEvent("focus:removed", { detail: type }));
   }
 
   // ---------------------------------------------------------------- css
@@ -53,17 +53,17 @@
     if (!parent) { document.addEventListener("DOMContentLoaded", updateCss, { once: true }); return; }
     if (!styleEl) {
       styleEl = document.createElement("style");
-      styleEl.id = "fbc-style";
+      styleEl.id = "focus-style";
     }
     if (!styleEl.isConnected) parent.appendChild(styleEl);
     var css = "";
     // Right-rail unit that contains a hidden ad -> hide the whole unit incl. its "Sponsored" header.
-    css += ".fbc-rail:has(.fbc-adhidden){display:none!important}";
+    css += ".focus-rail:has(.focus-adhidden){display:none!important}";
     // Marketplace grid cell whose ad card was removed -> drop the cell so the grid reflows.
-    css += "div:has(> .fbc-mphidden){display:none!important}";
+    css += "div:has(> .focus-mphidden){display:none!important}";
     // Marketplace entry points: top tab bar ("?ref=app_tab") and left shortcuts ("?ref=bookmark").
     if (on("marketplace")) css += "[role=navigation] li:has(a[href*='/marketplace/']){display:none!important}";
-    if (on("birthdays")) css +=".fbc-rail:has(a[href*='/events/birthdays']){display:none!important}";
+    if (on("birthdays")) css +=".focus-rail:has(a[href*='/events/birthdays']){display:none!important}";
     // Facebook server-renders the stories tray into the initial HTML, so it paints before React
     // hydrates and our component gate gets a chance to drop it. Hide it with CSS from document_start.
     // `data-focus-target` is locale-independent (unlike aria-label="Stories").
@@ -165,7 +165,7 @@
   function hiddenFeedUnit(type, original) {
     var h = R().createElement;
     return h(R().Fragment, null,
-      settings.clean ? null : h("div", { style: { padding: "10px 16px", color: "var(--secondary-text)", opacity: 0.6, fontSize: 13 } }, "FB Cleaner: hidden " + LABELS[type]),
+      settings.clean ? null : h("div", { style: { padding: "10px 16px", color: "var(--secondary-text)", opacity: 0.6, fontSize: 13 } }, "Focus Feed: hidden " + LABELS[type]),
       h("div", { style: { position: "relative" } }, h("div", { style: HIDDEN_BOX, "aria-hidden": true }, original)));
   }
 
@@ -178,12 +178,12 @@
   // Each entry: module name -> function(Original) returning a replacement component.
   var PATCHES = {
     "CometFeedUnitErrorBoundary.react": function (Orig) {
-      return function FBCFeedUnit(props) {
+      return function FocusFeedUnit(props) {
         useSettings();
         var el = R().createElement(Orig, props);
         var hit = null;
         try { hit = classifyFeedUnit(props); } catch (e) { log("classify error", e); }
-        if (DEBUG) (window.__fbcSeen = window.__fbcSeen || []).push({ props: props, hit: hit });
+        if (DEBUG) (window.__focusSeen = window.__focusSeen || []).push({ props: props, hit: hit });
         if (!hit) return el;
         report(hit[0], hit[1]);
         return hiddenFeedUnit(hit[0], el);
@@ -191,17 +191,17 @@
     },
     // Right rail: wrap every rail unit so CSS can hide the whole unit (with its header).
     "CometHomeRightRailUnit.react": function (Orig) {
-      return function FBCRailUnit(props) {
-        return R().createElement("div", { className: "fbc-rail" }, R().createElement(Orig, props));
+      return function FocusRailUnit(props) {
+        return R().createElement("div", { className: "focus-rail" }, R().createElement(Orig, props));
       };
     },
-    "CometAdsSideFeedUnit.react": simpleHide("rightAds", "fbc-adhidden"),
-    "CometAdsSideFeedUnitItem.react": simpleHide("rightAds", "fbc-adhidden"),
+    "CometAdsSideFeedUnit.react": simpleHide("rightAds", "focus-adhidden"),
+    "CometAdsSideFeedUnitItem.react": simpleHide("rightAds", "focus-adhidden"),
     "FriendingCometFeedPYMKHScroll.react": simpleHide("pymk"),
     "StoriesTrayRectangularRoot.react": simpleHide("stories"),
     "CometHomeRightSideBirthdayReminders.react": simpleHide("birthdays"),
-    "CometMarketplaceAdCard.react": simpleHide("marketAds", "fbc-mphidden"),
-    "CometMarketplaceAdUpsellCard.react": simpleHide("marketAds", "fbc-mphidden"),
+    "CometMarketplaceAdCard.react": simpleHide("marketAds", "focus-mphidden"),
+    "CometMarketplaceAdUpsellCard.react": simpleHide("marketAds", "focus-mphidden"),
     "SearchCometResultsAd.react": simpleHide("sponsored"),
     "FBReelsTopOfFeedTrayTile.react": simpleHide("reels"),
     "CometReelsFeedUnitStrategy.react": simpleHide("reels")
@@ -209,12 +209,12 @@
 
   function simpleHide(key, marker) {
     return function (Orig) {
-      return function FBCGate(props) {
+      return function FocusGate(props) {
         useSettings();
         var hide = on(key);
         var React = R();
         React.useEffect(function () {
-          if (hide) document.dispatchEvent(new CustomEvent("fbc:removed", { detail: key }));
+          if (hide) document.dispatchEvent(new CustomEvent("focus:removed", { detail: key }));
         }, [hide]);
         if (!hide) return React.createElement(Orig, props);
         return marker ? React.createElement("div", { className: marker }) : null;
@@ -237,7 +237,7 @@
         return;
       }
       log("patched", name);
-    } catch (e) { console.error("[FB Cleaner] patch failed", name, e); }
+    } catch (e) { console.error("[Focus Feed] patch failed", name, e); }
   }
 
   // Plain function components, or React.memo / forwardRef objects.
@@ -283,7 +283,7 @@
       set: function (v) { current = wrapDefine(v); }
     });
   } catch (e) {
-    console.error("[FB Cleaner] cannot hook module system", e);
+    console.error("[Focus Feed] cannot hook module system", e);
   }
   log("installed");
 })();

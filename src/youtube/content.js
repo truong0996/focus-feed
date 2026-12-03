@@ -1,14 +1,14 @@
-// Feed Cleaner - YouTube (isolated-world content script, document_start).
+// Focus Feed - YouTube (isolated-world content script, document_start).
 //
 // Everything visual is plain CSS rebuilt from settings, so YouTube's SPA navigation needs no
 // re-scan: rules key off attributes YouTube already sets (page-subtype, is-shorts, ...).
 // Behaviour (block, redirect, Picture-in-Picture) is handled in JS below.
 (function () {
   "use strict";
-  if (window.__fbcYouTube) return;
-  window.__fbcYouTube = true;
+  if (window.__focusYouTube) return;
+  window.__focusYouTube = true;
 
-  var settings = fbcDefaults();
+  var settings = focusDefaults();
   function on(key) { return settings.enabled && !!settings[key]; }
 
   // ---------------------------------------------------------------- css
@@ -63,17 +63,17 @@
     }
     if (on("ytGray")) css += "html{filter:grayscale(1)!important}";
     if (on("ytPipButton")) {
-      css += ".fbc-pip-btn{display:inline-flex!important;align-items:center;justify-content:center}" +
-             ".fbc-pip-btn svg{width:24px;height:24px;fill:#fff}";
+      css += ".focus-pip-btn{display:inline-flex!important;align-items:center;justify-content:center}" +
+             ".focus-pip-btn svg{width:24px;height:24px;fill:#fff}";
     } else {
-      css += ".fbc-pip-btn{display:none!important}";
+      css += ".focus-pip-btn{display:none!important}";
     }
     return css;
   }
 
   var styleEl = null;
   function updateCss() {
-    if (!styleEl) { styleEl = document.createElement("style"); styleEl.id = "fbc-yt-style"; }
+    if (!styleEl) { styleEl = document.createElement("style"); styleEl.id = "focus-yt-style"; }
     var parent = document.head || document.documentElement;
     if (!styleEl.isConnected) parent.appendChild(styleEl);
     styleEl.textContent = buildCss();
@@ -93,7 +93,7 @@
     h.textContent = "YouTube is blocked";
     var p = document.createElement("div");
     p.style.cssText = "opacity:.6;font-size:13px";
-    p.textContent = "Turn off \"Block YouTube entirely\" in Feed Cleaner to use it again.";
+    p.textContent = "Turn off \"Block YouTube entirely\" in Focus Feed to use it again.";
     b.appendChild(h); b.appendChild(p);
     return true;
   }
@@ -118,7 +118,7 @@
   function togglePip() {
     if (document.pictureInPictureElement) { document.exitPictureInPicture().catch(function () {}); return; }
     var v = mainVideo();
-    if (v) v.requestPictureInPicture().catch(function (e) { console.warn("[Feed Cleaner] PiP failed", e); });
+    if (v) v.requestPictureInPicture().catch(function (e) { console.warn("[Focus Feed] PiP failed", e); });
   }
 
   var PIP_ICON = "M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z";
@@ -127,9 +127,9 @@
     var players = document.querySelectorAll(".html5-video-player");
     for (var i = 0; i < players.length; i++) {
       var bar = players[i].querySelector(".ytp-right-controls");
-      if (!bar || bar.querySelector(".fbc-pip-btn")) continue;
+      if (!bar || bar.querySelector(".focus-pip-btn")) continue;
       var btn = document.createElement("button");
-      btn.className = "ytp-button fbc-pip-btn";
+      btn.className = "ytp-button focus-pip-btn";
       btn.title = "Picture-in-picture (Alt+P)";
       btn.setAttribute("aria-label", "Picture-in-picture");
       var ns = "http://www.w3.org/2000/svg";
@@ -179,7 +179,7 @@
   }
 
   function load() {
-    chrome.storage.sync.get(fbcDefaults(), function (s) { settings = s; apply(); });
+    chrome.storage.sync.get(focusDefaults(), function (s) { settings = s; apply(); });
   }
   updateCss();
   load();
@@ -187,7 +187,7 @@
     if (area !== "sync") return;
     if (!blocked) { load(); return; }
     // The page was replaced by the block screen; bring YouTube back once blocking is turned off.
-    chrome.storage.sync.get(fbcDefaults(), function (s) {
+    chrome.storage.sync.get(focusDefaults(), function (s) {
       settings = s;
       if (!on("ytBlock")) location.reload();
     });

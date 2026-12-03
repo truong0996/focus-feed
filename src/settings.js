@@ -1,7 +1,9 @@
 // Shared by the content scripts and the popup.
 // Every setting lives as a flat key in chrome.storage.sync; `site` only groups them in the popup.
 // Setting types: "switch" (default) or "select" (with `options: [[value, label], ...]`).
-globalThis.FBC_SITES = [
+// Optional: `hint` (small text under the label), `danger` (red label).
+// `hosts` picks the popup tab for the current site; the most specific match wins.
+globalThis.FOCUS_SITES = [
   {
     id: "facebook",
     label: "Facebook",
@@ -42,14 +44,27 @@ globalThis.FBC_SITES = [
       { key: "ytPipButton",    label: "Picture-in-Picture button & Alt+P",      def: true },
       { key: "ytAutoPip",      label: "Auto Picture-in-Picture when switching tabs", def: true }
     ]
+  },
+  {
+    id: "ytmusic",
+    label: "YouTube Music",
+    hosts: ["music.youtube.com"],
+    settings: [
+      { key: "ytmEnabled",    label: "Pair music videos with songs", def: true,
+        hint: "Rebuild free-account queues like Premium. Reload YouTube Music after changing." },
+      { key: "ytmPreferSong", label: "Play songs, not videos", def: true,
+        hint: "Play the song version of tracks that have a music video. Turn off to play the videos." },
+      { key: "ytmAudioOnly",  label: "Audio-only look", def: false,
+        hint: "Hide the video and show artwork. The video stream still downloads." }
+    ]
   }
 ];
 
 // Flat list, kept for code that doesn't care about sites.
-globalThis.FBC_SETTINGS = FBC_SITES.reduce(function (all, site) { return all.concat(site.settings); }, []);
+globalThis.FOCUS_SETTINGS = FOCUS_SITES.reduce(function (all, site) { return all.concat(site.settings); }, []);
 
-globalThis.fbcDefaults = function () {
+globalThis.focusDefaults = function () {
   var o = { enabled: true };
-  FBC_SETTINGS.forEach(function (s) { o[s.key] = s.def; });
+  FOCUS_SETTINGS.forEach(function (s) { o[s.key] = s.def; });
   return o;
 };

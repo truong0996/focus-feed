@@ -1,19 +1,19 @@
 // Isolated-world content script: relays settings into the page script (MAIN world)
 // and collects "removed" counters back into chrome.storage.
 (function () {
-  var TO_PAGE = "fbc:settings";
-  var FROM_PAGE = "fbc:removed";
+  var TO_PAGE = "focus:settings";
+  var FROM_PAGE = "focus:removed";
 
   function push(settings) {
     document.dispatchEvent(new CustomEvent(TO_PAGE, { detail: JSON.stringify(settings) }));
   }
 
   function load() {
-    chrome.storage.sync.get(fbcDefaults(), push);
+    chrome.storage.sync.get(focusDefaults(), push);
   }
 
   // Page script asks for settings once it is ready (it may load after us or before us).
-  document.addEventListener("fbc:ready", load);
+  document.addEventListener("focus:ready", load);
   load();
 
   chrome.storage.onChanged.addListener(function (changes, area) {

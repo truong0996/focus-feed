@@ -2,7 +2,7 @@
   var master = document.getElementById("enabled");
   var tabsEl = document.getElementById("tabs");
   var panelsEl = document.getElementById("panels");
-  var LAST_TAB = "fbc:lastTab";
+  var LAST_TAB = "focus:lastTab";
 
   function save(key, value) {
     var o = {}; o[key] = value;
@@ -51,13 +51,17 @@
   function siteForUrl(url) {
     var host = "";
     try { host = new URL(url).hostname; } catch (_) { return null; }
-    var site = FBC_SITES.filter(function (s) {
-      return s.hosts.some(function (h) { return host === h || host.endsWith("." + h); });
-    })[0];
-    return site ? site.id : null;
+    // Most specific host wins, so music.youtube.com opens "YouTube Music", not "YouTube".
+    var best = null, bestLen = 0;
+    FOCUS_SITES.forEach(function (s) {
+      s.hosts.forEach(function (h) {
+        if ((host === h || host.endsWith("." + h)) && h.length > bestLen) { best = s.id; bestLen = h.length; }
+      });
+    });
+    return best;
   }
 
-  chrome.storage.sync.get(fbcDefaults(), function (s) {
+  chrome.storage.sync.get(focusDefaults(), function (s) {
     master.checked = s.enabled;
     document.body.classList.toggle("off", !s.enabled);
     master.addEventListener("change", function () {
@@ -65,7 +69,7 @@
       save("enabled", master.checked);
     });
 
-    FBC_SITES.forEach(function (site) {
+    FOCUS_SITES.forEach(function (site) {
       var tab = document.createElement("button");
       tab.type = "button";
       tab.role = "tab";
@@ -80,8 +84,16 @@
       site.settings.forEach(function (def) {
         var row = document.createElement("div");
         row.className = "row" + (def.danger ? " danger" : "");
-        var text = document.createElement("span");
-        text.textContent = def.label;
+        var text = document.createElement("div");
+        text.className = "label";
+        var name = document.createElement("span");
+        name.textContent = def.label;
+        text.appendChild(name);
+        if (def.hint) {
+          var hint = document.createElement("small");
+          hint.textContent = def.hint;
+          text.appendChild(hint);
+        }
         row.appendChild(text);
         row.appendChild(def.type === "select" ? selectControl(def, s[def.key]) : switchControl(def, s[def.key]));
         panel.appendChild(row);
@@ -90,7 +102,7 @@
     });
 
     // Open the tab matching the current site, else the last one used.
-    var fallback = localStorage.getItem(LAST_TAB) || FBC_SITES[0].id;
+    var fallback = localStorage.getItem(LAST_TAB) || FOCUS_SITES[0].id;
     selectTab(fallback);
     chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
       var id = tabs && tabs[0] && tabs[0].url && siteForUrl(tabs[0].url);

@@ -1,8 +1,9 @@
-# Feed Cleaner - Facebook & YouTube
+# Focus Feed - Facebook, YouTube & YouTube Music
 
-A Chrome extension (Manifest V3) that cleans up Facebook and YouTube. The Facebook part was inspired by
+*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
 "ESUIT | AD Blocker for Facebook™" (removed from the Chrome Web Store); the YouTube part replaces a handful of
-small single-purpose extensions (feed/Shorts hiding, column count, Picture-in-Picture).
+small single-purpose extensions (feed/Shorts hiding, column count, Picture-in-Picture). The YouTube Music part is
+the former standalone "YTM Premium UX" extension.
 
 ## Features
 
@@ -41,16 +42,27 @@ small single-purpose extensions (feed/Shorts hiding, column count, Picture-in-Pi
 | Picture-in-Picture button in the player + `Alt+P` | on |
 | Auto Picture-in-Picture when switching tabs | on |
 
-The popup has a master switch, a tab per site (it opens on the site you're on), counters for hidden Facebook items, and every change applies instantly without reloading the page.
+### YouTube Music (free account)
+
+| Option | Default |
+|---|---|
+| Pair music videos with songs (rebuild queues like Premium; reload after changing) | on |
+| Play songs, not videos | on |
+| Audio-only look (hide the video, show artwork; the video stream still downloads) | off |
+
+It only changes which public tracks the page plays: no subscription or entitlement flags are touched, ads still
+play, and ad removal, downloads, 256 kbps audio and real audio-only streaming are out of scope.
+
+The popup has a master switch, a vertical tab per site (it opens on the site you're on), counters for hidden Facebook items, and every change applies instantly without reloading the page.
 
 ## Installation
 
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)
 3. Click **Load unpacked** and select this folder
-4. Reload your Facebook / YouTube tabs
+4. Reload your Facebook / YouTube / YouTube Music tabs
 
-> If you also have ESUIT, UnDistracted or YouTube Columns Adjuster installed, disable them so they don't
+> If you also have ESUIT, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
 > fight over the same elements.
 
 ## How it works
@@ -62,6 +74,17 @@ rebuilt from the settings and keyed on attributes YouTube already sets (`page-su
 `a[href^="/shorts/"]`, …), so it keeps working across YouTube's SPA navigation without scanning the page.
 Blocking, the Subscriptions redirect (`yt-navigate-finish`) and Picture-in-Picture (a button injected into
 `.ytp-right-controls`, `Alt+P`, and a `mediaSession` `enterpictureinpicture` handler for auto PiP) are done in JS.
+
+### YouTube Music
+
+`src/ytmusic/page.js` (MAIN world) is the YTM Premium UX page script, unchanged. Free accounts get a flat queue of
+music-video (OMV) IDs, and each OMV item's `watchEndpoint.params` (protobuf field 52) already holds the ID of its
+song (ATV) version. The script rebuilds those items into the `playlistPanelVideoWrapperRenderer` song/video pairs
+Premium receives, keeps `queue.playbackContentMode` on `ATV_PREFERRED`, fixes the song titles/artwork/lengths with
+one batched `music/get_queue` call (cached in localStorage), and swaps the ID in `player` requests for single-track
+clicks. `src/ytmusic/bridge.js` maps Focus Feed's `ytm*` settings to the `{ enabled, preferSong, audioOnly }`
+object the page script reads from `localStorage['ytmpux-settings']` and the `ytmpux-settings` event.
+Console logs are prefixed `[YTM Premium UX]` (Verbose level).
 
 ### Facebook
 
@@ -86,8 +109,8 @@ Marketplace entry points (the top tab and the left menu item) and the server-ren
 
 `src/facebook/bridge.js` runs in the isolated world. It passes settings from `chrome.storage.sync` into the page and collects the counters.
 
-Debugging: add `?fbc_debug=1` to a Facebook URL to see logs in the console.
+Debugging: add `?focus_debug=1` to a Facebook URL to see logs in the console.
 
 Facebook renames modules regularly. If a feature stops working, open the console with
-`?fbc_debug=1` and look for the `patched …` lines. To find the new module name, run
+`?focus_debug=1` and look for the `patched …` lines. To find the new module name, run
 `Object.keys(require('__debug').modulesMap)`.
