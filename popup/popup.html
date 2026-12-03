@@ -7,24 +7,26 @@
 <body>
   <header>
     <img src="../icons/48.png" alt="" width="28" height="28">
-    <div class="title">FB Cleaner</div>
+    <div class="title">Feed Cleaner</div>
     <label class="switch" title="Turn everything on/off">
       <input type="checkbox" id="enabled"><span></span>
     </label>
   </header>
 
-  <section class="stats">
-    <div><b id="total">0</b><small>hidden</small></div>
-    <div><b id="c-sponsored">0</b><small>ads</small></div>
-    <div><b id="c-suggested">0</b><small>suggested</small></div>
-    <div><b id="c-reels">0</b><small>reels</small></div>
-  </section>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
 
-  <section id="options"></section>
+  <div id="panels">
+    <section class="stats" data-site="facebook">
+      <div><b id="total">0</b><small>hidden</small></div>
+      <div><b id="c-sponsored">0</b><small>ads</small></div>
+      <div><b id="c-suggested">0</b><small>suggested</small></div>
+      <div><b id="c-reels">0</b><small>reels</small></div>
+    </section>
+  </div>
 
   <footer>
     <span>Changes apply instantly, no reload needed.</span>
-    <button id="reset" type="button">Reset stats</button>
+    <button id="reset" type="button" data-site="facebook">Reset stats</button>
   </footer>
 
   <script src="../src/settings.js"></script>

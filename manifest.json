@@ -1,23 +1,31 @@
 {
   "manifest_version": 3,
-  "name": "FB Cleaner - AD Blocker for Facebook",
-  "short_name": "FB Cleaner",
-  "version": "1.0.0",
-  "description": "Hide ads, Reels, suggested posts, People You May Know, Stories and Marketplace on Facebook.",
+  "name": "Feed Cleaner - Facebook & YouTube",
+  "short_name": "Feed Cleaner",
+  "version": "1.1.0",
+  "description": "Hide ads, Reels, suggested posts and Stories on Facebook; hide Shorts, recommendations and distractions on YouTube.",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_popup": "popup/popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "permissions": ["storage"],
-  "host_permissions": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
+  "host_permissions": [
+    "https://www.facebook.com/*", "https://web.facebook.com/*",
+    "https://www.youtube.com/*", "https://m.youtube.com/*"
+  ],
   "content_scripts": [
     {
       "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
-      "js": ["src/page.js"],
+      "js": ["src/facebook/page.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
       "matches": ["https://www.facebook.com/*", "https://web.facebook.com/*"],
-      "js": ["src/settings.js", "src/bridge.js"],
+      "js": ["src/settings.js", "src/facebook/bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"],
+      "js": ["src/settings.js", "src/youtube/content.js"],
       "run_at": "document_start"
     }
   ]
