@@ -1,6 +1,6 @@
 # Focus Feed: notes for Claude
 
-Personal Chrome MV3 extension (unpacked) that cleans up Facebook, Instagram, Threads, X, YouTube and YouTube Music.
+Personal Chrome MV3 extension (unpacked) that cleans up Facebook, Instagram, Threads, X, Reddit, Twitch, YouTube and YouTube Music.
 No build step, no dependencies, no tests: plain ES5-style JS loaded straight from this folder.
 `README.md` documents every feature and how it works; read it before changing a site.
 
@@ -15,6 +15,7 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 | `src/instagram/` | `content.js` (isolated, CSS keyed on `<html data-focus-ig>`), `page.js` (MAIN, story seen blocking). |
 | `src/threads/` | `content.js` (isolated, Following redirect + Trending CSS), `page.js` (MAIN, drops sponsored/suggested feed edges from GraphQL and the server-rendered first page). |
 | `src/x/` | `content.js` (isolated, CSS keyed on `data-testid` + `<html data-focus-x>`, Following tab), `page.js` (MAIN, drops timeline entries by `entryId`). |
+| `src/twitch/` | `worker.js` (source injected into Twitch's player worker: splices ad segments out of the HLS playlist using a backup session), `page.js` (MAIN, wraps `window.Worker`, passes GQL headers), `content.js` (isolated, CSS, Following redirect, points claim). |
 | `src/reddit/` | `content.js` (isolated, CSS + styles injected into the nav/search shadow roots, Following tab, Popular/News/Explore page block). |
 | `src/youtube/` | `content.js` (isolated, CSS + redirects + PiP), `page.js` (MAIN, strips Mixes from `yt-navigate`). |
 | `src/ytmusic/` | `page.js` (MAIN, original YTM Premium UX code, keep as is), `bridge.js` (settings → localStorage). |

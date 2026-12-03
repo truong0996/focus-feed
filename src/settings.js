@@ -113,6 +113,22 @@ globalThis.FOCUS_SITES = [
     ]
   },
   {
+    id: "twitch",
+    label: "Twitch",
+    hosts: ["twitch.tv"],
+    settings: [
+      { key: "twAds",         label: "Block video ads (no black screen)",       def: true,
+        hint: "During an ad break the player gets the stream from an ad-free session, segment by segment, without reloading. Applies to streams opened after changing." },
+      { key: "twPoints",      label: "Auto-claim channel points bonus",         def: true },
+      { key: "twRecommended", label: "Hide recommended channels in the sidebar", def: true,
+        hint: "Followed channels stay." },
+      { key: "twCarousel",    label: "Hide the featured stream on Home",        def: true,
+        hint: "And keeps it from playing in the background." },
+      { key: "twUpsells",     label: "Hide Bits, Prime & Turbo buttons",        def: true },
+      { key: "twFollowing",   label: "Open Following instead of Home",          def: false }
+    ]
+  },
+  {
     id: "ytmusic",
     label: "YouTube Music",
     hosts: ["music.youtube.com"],

@@ -1,6 +1,7 @@
-# Focus Feed - Facebook, Instagram, Threads, X, Reddit, YouTube & YouTube Music
+# Focus Feed - Facebook, Instagram, Threads, X, Reddit, Twitch, YouTube & YouTube Music
 
-*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook, Instagram, Threads, X, Reddit and YouTube, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
+*Formerly "FB Cleaner".* A Chrome extension (Manifest V3) that cleans up Facebook, Instagram, Threads, X, Reddit, Twitch and YouTube, blocks Twitch video ads without the
+black screen other Twitch ad blockers show, and makes YouTube Music on a free account play songs instead of music videos. The Facebook part was inspired by
 "ESUIT | AD Blocker for Facebook™" (removed from the Chrome Web Store); the YouTube part replaces a handful of
 small single-purpose extensions (feed/Shorts hiding, column count, Picture-in-Picture). The YouTube Music part is
 the former standalone "YTM Premium UX" extension.
@@ -80,6 +81,20 @@ extension.
 | Hide Recent posts (right sidebar) | on |
 | Hide related posts & answers on post pages | on |
 
+### Twitch
+
+| Option | Default |
+|---|---|
+| Block video ads (pre-rolls and mid-rolls, without the black screen or player reload; also hides squeezeback display ads) | on |
+| Auto-claim the channel points bonus | on |
+| Hide recommended channels in the sidebar (Live / Recommended Channels, Viewers Also Watch; Followed stays) | on |
+| Hide the featured stream on Home (and keep it from playing) | on |
+| Hide Bits, Prime & Turbo buttons in the top bar | on |
+| Open Following instead of Home | off |
+
+Ad blocking replaces the "Twitch Adblock" extension (a TwitchAdSolutions/vaft build); while it's on, vaft-based
+blockers stand aside on their own. Changing it applies to streams opened afterwards.
+
 ### YouTube
 
 | Option | Default |
@@ -118,7 +133,7 @@ The popup has a master switch, a vertical tab per site (it opens on the site you
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)
 3. Click **Load unpacked** and select this folder
-4. Reload your Facebook / Instagram / Threads / X / Reddit / YouTube / YouTube Music tabs
+4. Reload your Facebook / Instagram / Threads / X / Reddit / Twitch / YouTube / YouTube Music tabs
 
 ### Same settings on every computer
 
@@ -134,7 +149,7 @@ computers for extensions with the same ID, unpacked ones included. On a new comp
 
 To update later: `git pull`, then click the reload icon on the extension in `chrome://extensions`.
 
-> If you also have ESUIT, Reddit Promoted Ad Blocker, Disable FB Auto-Refresh, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
+> If you also have ESUIT, Reddit Promoted Ad Blocker, Disable FB Auto-Refresh, Antigram, UnDistracted, YouTube Columns Adjuster, YTM Premium UX or Twitch Adblock installed, disable them so they don't
 > fight over the same elements.
 
 ## How it works
@@ -179,6 +194,46 @@ The left menu's top section (`left-nav-top-section`) and the search dropdown (`r
 open shadow roots that page CSS can't reach, so a `<style>` is added inside those roots (and re-added if Reddit
 re-creates them). Reddit remembers the selected Home tab, so "Following only" clicks the Following tab once. On
 old.reddit.com only the promoted-post rule applies.
+
+### Twitch
+
+Twitch's video player runs in a Web Worker that fetches the HLS playlists itself. `src/twitch/page.js` (MAIN
+world) wraps `window.Worker`, so the player worker starts with the code in `src/twitch/worker.js` in front of
+Twitch's own, which hooks `fetch` inside the worker.
+
+Ads are stitched into the media playlist on the server, per viewer session. The content segments, though, are
+the same CDN files for every session of a channel: two sessions list identical segment URLs with identical
+`EXT-X-PROGRAM-DATE-TIME`s. So when the player's playlist has ad segments (an `EXTINF` title other than `live`,
+`stitched-ad` date ranges), the worker opens a fresh backup session (a `PlaybackAccessToken` for another player
+type: `embed`, then `popout`, `site`, `mobile_web`, `autoplay`), picks the same rendition from its master
+playlist, and rebuilds the player's playlist from content segments only, lined up by program date-time. The
+player gets the same run of segments it would have played without the ad (same files, same init segment,
+continuous timestamps), so there's no discontinuity, no MediaSource flush and no player reload. Other blockers
+swap in the whole backup playlist (often at 360p) and reload the player afterwards to resync it, which is the
+black frame and stutter.
+
+Details: once a playlist has contained an ad it's rebuilt for the rest of its life with its own media sequence
+numbers (ads inserted rather than replacing content leave the session's numbering, and its content, late for
+good; the backup then keeps supplying the live edge). Backup sessions are opened when a break starts (a session
+that already exists is usually in the same break), at most two new ones per playlist request, and all open ones
+are pooled, so when every session has an ad the first one out of it is used. Content no session has without an
+ad is skipped with an `EXT-X-DISCONTINUITY` (the picture holds, the ad never shows). Low-latency prefetch hints
+are only passed on from a playlist whose newest segment is ours and that isn't near an ad. The backup token
+request reuses the headers the page sends to `gql.twitch.tv` (seen by a `fetch` wrapper), and falls back to an
+anonymous request.
+
+`__focusTwitch.log` in the page's console lists what happened (ad breaks, sessions opened, skips); add
+`?focus_debug=1` to the URL to also log it live. To test without waiting for a real ad, run
+`localStorage["focus:twSim"] = "60,20"` on twitch.tv and open a stream: the worker then pretends there's a 20 s
+ad break every 60 s of stream time, with bogus segment URLs the player must never request (remove the key to
+stop).
+
+`src/twitch/content.js` (isolated world) mirrors the ad setting into `<html data-focus-tw-ads>` and does the
+rest: CSS keyed on `data-test-selector` / `data-a-target` hooks (`recommended-channel` and `similarity-channel`
+cards for the sidebar sections, whose labels are localized; `front-page-carousel`; `top-nav-get-bits-button`;
+`sda-wrapper`), a capture-phase `play` listener that pauses the hidden Home carousel, a 5 s check for the
+`.claimable-bonus__icon` button, and the Following redirect (`/` → `/directory/following`, in-app clicks on
+Home become a click on the top bar's Following link).
 
 ### Response filter
 
