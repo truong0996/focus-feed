@@ -37,19 +37,20 @@
       css += blockPage("explore", "Explore is hidden by Focus Feed");
     }
     if (on("igStories")) {
-      css += "html[data-focus-ig=home] [data-pagelet=story_tray]{display:none!important}";
+      css += "[data-pagelet=story_tray]{display:none!important}";
       css += "html[data-focus-ig=stories] body>*{display:none!important}" +
              "html[data-focus-ig=stories] body::before{content:\"Stories are hidden by Focus Feed\";display:block;padding:64px 16px;text-align:center;color:#a8a8a8;font:15px system-ui,sans-serif}";
     }
+    // Home rules key on data-focus-ig-home rather than data-focus-ig=home: see markHome().
     if (on("igPosts")) {
-      css += "html[data-focus-ig=home] [role=main] article," +
-             "html[data-focus-ig=home] [role=main] [data-visualcompletion=loading-state]{display:none!important}";
+      css += "html[data-focus-ig-home] [role=main] article," +
+             "html[data-focus-ig-home] [role=main] [data-visualcompletion=loading-state]{display:none!important}";
     }
     if (on("igSuggested")) {
       // Right-hand "Suggested for you" block on the home page: its header links to /explore/people/.
-      css += "html[data-focus-ig=home] div:has(> div > div > a[href^='/explore/people/'])," +
-             "html[data-focus-ig=home] div:has(> div > a[href^='/explore/people/'])+div{display:none!important}";
-      css += "html[data-focus-ig=home] a[href^='/explore/people/']{display:none!important}";
+      css += "html[data-focus-ig-home] div:has(> div > div > a[href^='/explore/people/'])," +
+             "html[data-focus-ig-home] div:has(> div > a[href^='/explore/people/'])+div{display:none!important}";
+      css += "html[data-focus-ig-home] a[href^='/explore/people/']{display:none!important}";
     }
     if (on("igThreads")) {
       css += "a[href*='threads.net'],a[href*='threads.com']{display:none!important}";
@@ -66,12 +67,34 @@
   }
 
   // ---------------------------------------------------------------- navigation
+  // The URL changes the moment you click a link, but Instagram keeps the home page on screen for a few
+  // hundred ms until the next page has loaded. If the home rules followed the URL, the hidden home items
+  // would flash back in that gap, so data-focus-ig-home stays on until the home content is unmounted.
+  var leaveObserver = null, leaveTimer = 0;
+  function stopLeaving() {
+    if (leaveObserver) { leaveObserver.disconnect(); leaveObserver = null; }
+    clearTimeout(leaveTimer);
+  }
+  function markHome(isHome) {
+    var root = document.documentElement;
+    if (isHome) { stopLeaving(); root.setAttribute("data-focus-ig-home", ""); return; }
+    if (!root.hasAttribute("data-focus-ig-home") || leaveObserver) return;
+    function done() { stopLeaving(); root.removeAttribute("data-focus-ig-home"); }
+    // The stories tray is only rendered on home (hidden or not), so it marks the home page being on screen.
+    function homeGone() { return !document.querySelector("[data-pagelet=story_tray]"); }
+    if (homeGone()) { done(); return; }
+    leaveObserver = new MutationObserver(function () { if (homeGone()) done(); });
+    leaveObserver.observe(document.documentElement, { childList: true, subtree: true });
+    leaveTimer = setTimeout(done, 5000);
+  }
+
   var lastHref = "";
   function onNavigate() {
     if (location.href === lastHref) return;
     lastHref = location.href;
     var kind = pageKind(location.pathname);
     document.documentElement.setAttribute("data-focus-ig", kind);
+    markHome(kind === "home");
     if (kind === "home" && on("igFollowing")) {
       var q = new URLSearchParams(location.search);
       var v = q.get("variant");
