@@ -78,7 +78,10 @@
     // Facebook server-renders the stories tray into the initial HTML, so it paints before React
     // hydrates and our component gate gets a chance to drop it. Hide it with CSS from document_start.
     // `data-focus-target` is locale-independent (unlike aria-label="Stories").
-    if (on("stories")) css += "[data-focus-target='stories_tray'],[data-virtualized]:has(> div > [data-focus-target='stories_tray']){display:none!important}";
+    // The "Stories" unit Facebook drops between posts has no `data-focus-target` and none of our patched
+    // components render it; it is a feed item whose horizontal scroller holds `/stories/` links.
+    if (on("stories")) css += "[data-focus-target='stories_tray'],[data-virtualized]:has(> div > [data-focus-target='stories_tray'])," +
+      "[data-virtualized]:has([data-type='hscroll-child'] a[href^='/stories/']){display:none!important}";
     styleEl.textContent = css;
   }
   updateCss();
