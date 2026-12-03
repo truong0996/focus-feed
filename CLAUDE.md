@@ -54,6 +54,10 @@ unpacked from this folder. Test there, not in a fresh browser.
   must click, so tell them before attaching. If Chrome's remote debugging is off, ask them to tick
   "Allow remote debugging for this browser instance" at `chrome://inspect/#remote-debugging`. Edge works the
   same way with `--cdp=msedge` (`edge://inspect/#remote-debugging`).
+- The user keeps using Chrome while you test. Work in a separate window (`Target.createTarget` with
+  `newWindow: true, background: true`), never call `bringToFront()`, keep screenshots to a minimum (they can raise
+  the window), and close the window and detach as soon as testing is done. Headless isn't an option: the
+  logged-in profile is locked by the running Chrome.
 - Run scripts: write an `async page => { ... }` file to the scratchpad and run
   `playwright-cli -s=chrome --raw run-code --filename=<path>`. Open new pages with `page.context().newPage()`,
   close them at the end, and don't touch the user's existing tabs.
