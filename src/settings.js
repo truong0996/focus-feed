@@ -19,7 +19,11 @@ globalThis.FOCUS_SITES = [
       { key: "birthdays",   label: "Birthday reminders",              def: false },
       { key: "marketAds",   label: "Marketplace ads",                 def: true },
       { key: "marketplace", label: "Hide Marketplace entirely (tab & menu)", def: true },
-      { key: "clean",       label: "Clean mode (no \"Hidden…\" placeholder text)", def: true }
+      { key: "clean",       label: "Clean mode (no \"Hidden…\" placeholder text)", def: true },
+      { key: "fbKeepAlive", label: "Prevent auto-refresh when idle", def: true,
+        hint: "Stops Chrome from discarding Facebook tabs and simulates activity so the feed doesn't reload." },
+      { key: "fbKeepAliveSec", label: "Simulate activity every", type: "select", def: "10",
+        options: [["5", "5 s"], ["10", "10 s"], ["30", "30 s"], ["60", "60 s"]] }
     ]
   },
   {

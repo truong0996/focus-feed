@@ -22,6 +22,8 @@ the former standalone "YTM Premium UX" extension.
 | Marketplace ads | on |
 | Hide Marketplace entirely (tab & menu) | on |
 | Clean mode (no "Hidden…" placeholder text) | on |
+| Prevent auto-refresh when idle (from "Disable FB Auto-Refresh") | on |
+| Simulate activity every 5 / 10 / 30 / 60 s | 10 s |
 
 ### Instagram
 
@@ -91,7 +93,7 @@ computers for extensions with the same ID, unpacked ones included. On a new comp
 
 To update later: `git pull`, then click the reload icon on the extension in `chrome://extensions`.
 
-> If you also have ESUIT, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
+> If you also have ESUIT, Disable FB Auto-Refresh, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
 > fight over the same elements.
 
 ## How it works
@@ -144,6 +146,12 @@ before any Facebook script runs. It then wraps the factories of a few known Reac
 - `FriendingCometFeedPYMKHScroll.react`, `CometReelsFeedUnitStrategy.react` and a few others
 
 Marketplace entry points (the top tab and the left menu item) and the server-rendered Stories tray are hidden with CSS.
+
+Prevent auto-refresh: `src/background.js` (service worker) sets `autoDiscardable: false` on Facebook tabs so
+Chrome's Memory Saver doesn't discard them (a discarded tab reloads when you return), and releases only the tabs
+it protected. `src/facebook/keepalive.js` dispatches `focus`/`click` events on an interval so Facebook doesn't
+treat the tab as idle, and after your first real click or keypress plays a silent looping sound so Chrome
+doesn't freeze the background tab's timers.
 
 `src/facebook/bridge.js` runs in the isolated world. It passes settings from `chrome.storage.sync` into the page and collects the counters.
 
