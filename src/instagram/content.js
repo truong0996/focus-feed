@@ -91,8 +91,15 @@
   // Re-attach the style if Instagram rebuilds <head>.
   document.addEventListener("DOMContentLoaded", updateCss);
 
-  function apply() { updateCss(); lastHref = ""; onNavigate(); }
+  function apply() {
+    // Read synchronously by src/instagram/page.js when a request goes out.
+    document.documentElement.toggleAttribute("data-focus-ig-anon", on("igStorySeen"));
+    updateCss();
+    lastHref = "";
+    onNavigate();
+  }
   function load() { chrome.storage.sync.get(focusDefaults(), function (s) { settings = s; apply(); }); }
+  document.documentElement.toggleAttribute("data-focus-ig-anon", on("igStorySeen")); // defaults until storage loads
   onNavigate();
   updateCss();
   load();

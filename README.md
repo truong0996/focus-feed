@@ -18,6 +18,7 @@ the former standalone "YTM Premium UX" extension.
 | People You May Know | on |
 | Suggested groups | on |
 | Stories | on |
+| View stories anonymously (you don't show up in the viewer list) | on |
 | Birthday reminders | off |
 | Marketplace ads | on |
 | Hide Marketplace entirely (tab & menu) | on |
@@ -35,6 +36,7 @@ Same feature set as [Antigram](https://github.com/aymyo/antigram) (MIT), reimple
 | Hide Reels (nav tab, profile tab, and the Reels page) | off |
 | Hide Explore (nav tab and the Explore page) | off |
 | Hide Stories (home tray and story pages) | off |
+| View stories anonymously (you don't show up in the viewer list; DM read receipts unchanged) | on |
 | Hide posts on the Home feed | off |
 | Hide Suggested for you | on |
 | Hide Threads links | on |
@@ -94,7 +96,8 @@ computers for extensions with the same ID, unpacked ones included. On a new comp
 To update later: `git pull`, then click the reload icon on the extension in `chrome://extensions`.
 
 > If you also have ESUIT, Disable FB Auto-Refresh, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
-> fight over the same elements.
+> fight over the same elements. J2TEAM Security can stay, but its "block seen story" and "prevent feed reload"
+> options duplicate Focus Feed and can be turned off.
 
 ## How it works
 
@@ -106,6 +109,16 @@ To update later: `git pull`, then click the reload icon on the extension in `chr
 fallback). All hiding is CSS keyed on that attribute plus stable hooks: `a[href="/reels/"]`, `a[href="/explore/"]`,
 `[data-pagelet=story_tray]`, `[role=main] article`, `a[href^="/explore/people/"]`. The Following feed is
 `/?variant=following`.
+
+### Anonymous stories (Facebook and Instagram)
+
+`src/common/request-guard.js` runs in the MAIN world at `document_start`, before the site's own scripts, and
+wraps `fetch` and `XMLHttpRequest`. The site page scripts register rules that match the "story seen" call by its
+GraphQL operation name (`fb_api_req_friendly_name`): `storiesUpdateSeenStateMutation` on Facebook,
+`PolarisStoriesV3SeenMutation` (and the older `/api/v1/stories/reel/seen` endpoint) on Instagram. A matched request
+never reaches the network; the page gets a fake empty `200` JSON response, so the story viewer carries on normally.
+Stories you watch stay "unseen" in the tray because the server never learned about them. Run
+`__focusGuard.blocked` in the page's DevTools console to list what was blocked.
 
 ### YouTube
 

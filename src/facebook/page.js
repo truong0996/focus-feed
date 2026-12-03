@@ -19,7 +19,8 @@
   // ---------------------------------------------------------------- settings
   var settings = {
     enabled: true, sponsored: true, rightAds: true, reels: true, suggested: true,
-    pymk: true, groups: true, stories: true, birthdays: false, marketAds: true, marketplace: true, clean: true
+    pymk: true, groups: true, stories: true, birthdays: false, marketAds: true, marketplace: true, clean: true,
+    fbStorySeen: true
   };
   var version = 0;
   var listeners = new Set();
@@ -36,6 +37,16 @@
   document.dispatchEvent(new CustomEvent("focus:ready"));
 
   function on(key) { return settings.enabled && !!settings[key]; }
+
+  // ---------------------------------------------------------------- anonymous stories
+  // Opening a story sends this mutation so the author sees you in the viewer list. Dropping it (with a
+  // fake success response, see src/common/request-guard.js) keeps the story viewer working normally.
+  if (window.__focusGuard) {
+    window.__focusGuard.add(function (url, body) {
+      return on("fbStorySeen") && /\/api\/graphql/.test(url) &&
+        window.__focusGuard.friendlyName(body) === "storiesUpdateSeenStateMutation";
+    });
+  }
 
   // ---------------------------------------------------------------- counters
   var counted = new Set();
