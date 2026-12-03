@@ -2,7 +2,8 @@
 
 Personal Chrome MV3 extension (unpacked) that cleans up Facebook, Instagram, Threads, X, Reddit, Twitch, YouTube and YouTube Music.
 No build step, no dependencies, no tests: plain ES5-style JS loaded straight from this folder.
-`README.md` documents every feature and how it works; read it before changing a site.
+`README.md` is a short user-facing overview. How each site works is in the header comment of its scripts
+(e.g. `src/twitch/worker.js`, `src/facebook/page.js`); read those before changing a site.
 
 ## Layout
 
@@ -25,7 +26,7 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 ## Conventions
 
 - **Adding a setting:** add it to `FOCUS_SITES` in `src/settings.js` (`key`, `label`, `def`, optional `hint`,
-  `type: "select"` + `options`). The popup picks it up automatically. Add a row to the README table.
+  `type: "select"` + `options`). The popup picks it up automatically. Mention it in the site's line in README only if it's a notable feature.
 - **Hide with CSS, not DOM scans.** Inject a `<style>` at `document_start` so nothing flashes, keyed on stable
   attributes/hooks (`page-subtype`, `data-pagelet`, `content-id-*` classes, …). Rebuild the CSS on settings change.
 - **Settings in MAIN-world scripts:** MAIN world has no `chrome.*`. The isolated script mirrors a setting into an
@@ -39,6 +40,17 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 - **Don't duplicate uBlock Origin Lite.** The user runs it (ublock-filters, easylist, easyprivacy lists); it
   already removes X promoted posts. Check its rulesets before adding ad blocking for a site.
 - Third-party code: other extensions the user owns are reference only; don't copy code from non-MIT sources.
+
+## Debugging
+
+- Facebook: add `?focus_debug=1` to the URL and look for the `patched …` lines. Facebook renames modules; list
+  the current names with `Object.keys(require('__debug').modulesMap)`.
+- Request guard (Facebook, Instagram, Threads, X): `__focusGuard.blocked` and `__focusGuard.filtered` in the
+  page console list recent vetoes and response edits.
+- Twitch: `__focusTwitch.log` lists ad breaks and backup sessions (`?focus_debug=1` logs them live). Real ads
+  are hard to get on demand; `localStorage["focus:twSim"] = "60,20"` fakes a 20 s break every 60 s with bogus
+  segment URLs the player must never request (route-abort `focus-feed.invalid` to catch leaks).
+- YouTube Music: logs are prefixed `[YTM Premium UX]` (Verbose level).
 
 ## Line endings
 
