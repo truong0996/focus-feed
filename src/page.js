@@ -64,6 +64,10 @@
     // Marketplace entry points: top tab bar ("?ref=app_tab") and left shortcuts ("?ref=bookmark").
     if (on("marketplace")) css += "[role=navigation] li:has(a[href*='/marketplace/']){display:none!important}";
     if (on("birthdays")) css +=".fbc-rail:has(a[href*='/events/birthdays']){display:none!important}";
+    // Facebook server-renders the stories tray into the initial HTML, so it paints before React
+    // hydrates and our component gate gets a chance to drop it. Hide it with CSS from document_start.
+    // `data-focus-target` is locale-independent (unlike aria-label="Stories").
+    if (on("stories")) css += "[data-focus-target='stories_tray'],[data-virtualized]:has(> div > [data-focus-target='stories_tray']){display:none!important}";
     styleEl.textContent = css;
   }
   updateCss();
