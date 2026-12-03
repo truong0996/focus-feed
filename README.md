@@ -77,6 +77,23 @@ The popup has a master switch, a vertical tab per site (it opens on the site you
 3. Click **Load unpacked** and select this folder
 4. Reload your Facebook / Instagram / YouTube / YouTube Music tabs
 
+### Same settings on every computer
+
+`manifest.json` has a fixed `key`, so the extension ID is always `ojpeeinphbjmjmmlbjfkmfkpdbilfjjm`, no matter
+which folder it's loaded from. Settings live in `chrome.storage.sync`, which Chrome Sync carries between
+computers for extensions with the same ID, unpacked ones included. On a new computer:
+
+1. Sign in to the same Chrome profile and make sure **Extensions** is on in
+   `chrome://settings/syncSetup/advanced` (Chrome syncs extension data under that toggle).
+2. `git clone` this repo anywhere and **Load unpacked** it as above.
+3. Settings arrive from sync within a minute; reopen the popup to see them. Hidden-item counters are per
+   computer and don't sync.
+
+To update later: `git pull`, then click the reload icon on the extension in `chrome://extensions`.
+
+> If you also have ESUIT, Antigram, UnDistracted, YouTube Columns Adjuster or YTM Premium UX installed, disable them so they don't
+> fight over the same elements.
+
 ## How it works
 
 ### Instagram
