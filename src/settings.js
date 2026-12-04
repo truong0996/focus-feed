@@ -78,7 +78,7 @@ globalThis.FOCUS_SITES = [
       { key: "thSuggested", label: "Hide Suggested for you (accounts)",     def: true },
       { key: "thFollowing", label: "Open the Following feed instead of For you", def: true },
       { key: "thTrends",    label: "Hide Trending, topics & follow suggestions", def: true,
-        hint: "Right sidebar and Search page. Search itself still works." }
+        hint: "Right sidebar (home, posts, profiles) and Search page. Search itself still works." }
     ]
   },
   {

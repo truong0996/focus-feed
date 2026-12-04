@@ -26,10 +26,16 @@
     var css = "";
     if (on("thTrends")) {
       var trend = "a[href*='serp_type=trends']";
+      var rightCol = "div:has(> div > footer)";
       css += [
         // "Trending now" lists: the right sidebar (wide windows; the same list holds "Follow suggestions")
         // and the Search page. Rows link to /search?…&serp_type=trends; the list is three divs above.
         "div:has(> div > div > div > " + trend + ")", "div:has(> div > div > " + trend + ")",
+        // Post and profile pages: the right column (the one with the footer) has its own "Follow suggestions"
+        // box, outside the Trending list. Loaded, it's one div (h2 + account rows); while loading, the h2 and
+        // a skeleton list are separate siblings. The author card and Quotes above it have no h2.
+        rightCol + " > div > div:has(> div > h2)",
+        rightCol + " > div > div:has(> h2)", rightCol + " > div > div:has(> h2) ~ div",
         // Search page: suggested accounts, and the "Topics picked for you" box (a heading + /search?q= chips).
         "html[data-focus-th=search] [data-pagelet^=threads_search_recommended_users]",
         "html[data-focus-th=search] div:has(> div > h2):has(a[href^='/search?q='])"
