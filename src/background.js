@@ -1,5 +1,6 @@
 // Focus Feed - service worker.
-// Keeps Facebook tabs from being discarded by Chrome's Memory Saver while "Prevent auto-refresh" is on;
+// 1. Turns the TikTok anonymous LIVE ruleset (src/tiktok/live-anon-rules.json) on and off with its setting.
+// 2. Keeps Facebook tabs from being discarded by Chrome's Memory Saver while "Prevent auto-refresh" is on;
 // a discarded tab reloads (and loses your place in the feed) when you come back to it.
 // Only tabs we protected are tracked and released again, so manual chrome://discards choices on other
 // tabs are left alone.
@@ -62,8 +63,20 @@ chrome.tabs.onRemoved.addListener(function (tabId) {
   tracked(function (ids) { if (ids.indexOf(tabId) >= 0) setTracked(ids.filter(function (id) { return id !== tabId; })); });
 });
 
-chrome.runtime.onInstalled.addListener(syncAll);
-chrome.runtime.onStartup.addListener(syncAll);
+// ---------------------------------------------------------------- TikTok anonymous LIVE
+// Enabled rulesets survive browser restarts but are reset to the manifest default on reload/update.
+function syncTiktokRules() {
+  chrome.storage.sync.get(focusDefaults(), function (s) {
+    var ids = ["tiktokLiveAnon"];
+    var on = !!(s.enabled && s.ttLiveAnon);
+    chrome.declarativeNetRequest.updateEnabledRulesets(on ? { enableRulesetIds: ids } : { disableRulesetIds: ids });
+  });
+}
+
+chrome.runtime.onInstalled.addListener(function () { syncAll(); syncTiktokRules(); });
+chrome.runtime.onStartup.addListener(function () { syncAll(); syncTiktokRules(); });
 chrome.storage.onChanged.addListener(function (changes, area) {
-  if (area === "sync" && (changes.enabled || changes.fbKeepAlive)) syncAll();
+  if (area !== "sync") return;
+  if (changes.enabled || changes.fbKeepAlive) syncAll();
+  if (changes.enabled || changes.ttLiveAnon) syncTiktokRules();
 });

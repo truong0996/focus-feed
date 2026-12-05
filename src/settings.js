@@ -113,6 +113,24 @@ globalThis.FOCUS_SITES = [
     ]
   },
   {
+    id: "tiktok",
+    label: "TikTok",
+    hosts: ["tiktok.com"],
+    settings: [
+      { key: "ttStorySeen", label: "View stories anonymously", def: true,
+        hint: "People won't see you in their story viewer list." },
+      { key: "ttLiveAnon",  label: "Watch LIVE anonymously", def: true,
+        hint: "Enters LIVE rooms as a guest: no \"joined\" message and you're not in the viewer list. Turn it off to chat, like or send gifts." },
+      { key: "ttFollowing", label: "Open the Following feed instead of For You", def: false },
+      { key: "ttExplore",   label: "Hide Explore (tab & page)",             def: true },
+      { key: "ttLive",      label: "Hide LIVE (tab & page)",                def: false,
+        hint: "LIVE rooms you open from a profile or link still work." },
+      { key: "ttStories",   label: "Hide Stories",                          def: false },
+      { key: "ttSuggested", label: "Hide Suggested accounts",               def: true },
+      { key: "ttUpsells",   label: "Hide Get Coins, Get App & Shop",        def: true }
+    ]
+  },
+  {
     id: "twitch",
     label: "Twitch",
     hosts: ["twitch.tv"],

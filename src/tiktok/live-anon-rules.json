@@ -1,0 +1,28 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "regexFilter": "^https://[^/]+\\.tiktok\\.com/webcast/(room/(enter|leave)|im/fetch)/",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "regexFilter": "^wss://[^/]+\\.tiktok\\.com/webcast/im/",
+      "resourceTypes": ["websocket"]
+    }
+  }
+]

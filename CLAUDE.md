@@ -1,6 +1,6 @@
 # Focus Feed: notes for Claude
 
-Personal Chrome MV3 extension (unpacked) that cleans up Facebook, Instagram, Threads, X, Reddit, Twitch, YouTube and YouTube Music.
+Personal Chrome MV3 extension (unpacked) that cleans up Facebook, Instagram, Threads, X, Reddit, TikTok, Twitch, YouTube and YouTube Music.
 No build step, no dependencies, no tests: plain ES5-style JS loaded straight from this folder.
 `README.md` is a short user-facing overview. How each site works is in the header comment of its scripts
 (e.g. `src/twitch/worker.js`, `src/facebook/page.js`); read those before changing a site.
@@ -16,11 +16,12 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 | `src/instagram/` | `content.js` (isolated, CSS keyed on `<html data-focus-ig>`), `page.js` (MAIN, story seen blocking). |
 | `src/threads/` | `content.js` (isolated, Following redirect + Trending CSS), `page.js` (MAIN, drops sponsored/suggested feed edges from GraphQL and the server-rendered first page). |
 | `src/x/` | `content.js` (isolated, CSS keyed on `data-testid` + `<html data-focus-x>`, Following tab), `page.js` (MAIN, drops timeline entries by `entryId`). |
+| `src/tiktok/` | `content.js` (isolated, CSS keyed on `data-e2e` + `[class*='--ComponentName']`, Following redirect), `page.js` (MAIN, story seen blocking), `live-anon-rules.json` (DNR ruleset: strips cookies from LIVE room enter + chat so you join as a guest). |
 | `src/twitch/` | `worker.js` (source injected into Twitch's player worker: splices ad segments out of the HLS playlist using a backup session), `page.js` (MAIN, wraps `window.Worker`, passes GQL headers), `content.js` (isolated, CSS, Following redirect, points claim). |
 | `src/reddit/` | `content.js` (isolated, CSS + styles injected into the nav/search shadow roots, Following tab, Popular/News/Explore page block). |
 | `src/youtube/` | `content.js` (isolated, CSS + redirects + PiP), `page.js` (MAIN, strips Mixes from `yt-navigate`). |
 | `src/ytmusic/` | `page.js` (MAIN, original YTM Premium UX code, keep as is), `bridge.js` (settings → localStorage). |
-| `src/background.js` | Service worker (`importScripts("settings.js")`), Facebook tab keepalive. |
+| `src/background.js` | Service worker (`importScripts("settings.js")`), Facebook tab keepalive, TikTok LIVE ruleset on/off. |
 | `popup/` | Vertical site tabs, built from `FOCUS_SITES`. |
 
 ## Conventions
@@ -45,8 +46,12 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 
 - Facebook: add `?focus_debug=1` to the URL and look for the `patched …` lines. Facebook renames modules; list
   the current names with `Object.keys(require('__debug').modulesMap)`.
-- Request guard (Facebook, Instagram, Threads, X): `__focusGuard.blocked` and `__focusGuard.filtered` in the
+- Request guard (Facebook, Instagram, Threads, X, TikTok): `__focusGuard.blocked` and `__focusGuard.filtered` in the
   page console list recent vetoes and response edits.
+- TikTok: anonymous LIVE can't be seen from the page (it's a DNR ruleset). Check the request headers of
+  `webcast/room/enter/`, `webcast/im/fetch/` and the `webcast-ws` websocket with CDP
+  `Network.requestWillBeSentExtraInfo` / `webSocketWillSendHandshakeRequest`: they must carry no cookie, while
+  other `webcast/` requests (e.g. `webcast/setting/`) still do.
 - Twitch: `__focusTwitch.log` lists ad breaks and backup sessions (`?focus_debug=1` logs them live). Real ads
   are hard to get on demand; `localStorage["focus:twSim"] = "60,20"` fakes a 20 s break every 60 s with bogus
   segment URLs the player must never request (route-abort `focus-feed.invalid` to catch leaks).

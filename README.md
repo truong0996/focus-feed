@@ -1,7 +1,7 @@
 # Focus Feed
 
 A personal Chrome extension (Manifest V3) that strips ads, recommendations and other distractions from
-Facebook, Instagram, Threads, X, Reddit, Twitch and YouTube, and makes YouTube Music on a free account play songs
+Facebook, Instagram, Threads, X, Reddit, TikTok, Twitch and YouTube, and makes YouTube Music on a free account play songs
 instead of music videos. Everything is a switch in the popup, which opens on the tab for the site you're on;
 changes apply without reloading the page.
 
@@ -15,6 +15,8 @@ changes apply without reloading the page.
 - **X**: For you (Following only), trends, Explore, Who to follow, Discover more, Premium upsells, Grok, metrics.
 - **Reddit**: promoted posts, For You (Following only), Popular / News / Explore, trending searches, recent and
   related posts.
+- **TikTok**: Explore, LIVE, Stories, suggested accounts, Get Coins / Get App / Shop; anonymous story and LIVE
+  viewing; optional Following instead of For You.
 - **Twitch**: video ads without the black screen or player reload other blockers cause, recommended channels,
   the Home featured stream, Bits / Prime / Turbo buttons; auto-claims the channel points bonus; optional
   Following instead of Home.
@@ -26,7 +28,7 @@ changes apply without reloading the page.
 
 It replaces ESUIT, Disable FB Auto-Refresh, Antigram, Reddit Promoted Ad Blocker, Twitch Adblock, YTM Premium UX
 and a few small YouTube extensions; disable those if you have them, so they don't fight over the same page.
-Ads that uBlock Origin already handles (X promoted posts, most of Reddit) are left to it.
+Ads that uBlock Origin already handles (X promoted posts, most of Reddit, TikTok feed ads) are left to it.
 
 ## Install
 
