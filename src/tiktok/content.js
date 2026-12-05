@@ -71,8 +71,13 @@
       css += hide(["[class*='--DivUserSkylightContainer']"]);
     }
     if (on("ttSideFollowing")) {
-      // Left sidebar: the "Following accounts" heading and list (with "See all") share one container.
-      css += hide(["[class*='--DivUserContainer']:has(> [data-e2e=following-accounts])"]);
+      // Left sidebar: the "Following accounts" heading and list (with "See all") share one container. When
+      // the sidebar is collapsed (narrow windows or the collapse button) it's a stack of bare avatars instead.
+      css += hide([
+        "[class*='--DivUserContainer']:has(> [data-e2e=following-accounts])",
+        "[class*='--DivContainer']:has(> [data-e2e=collapsed-following-avatar-stack])",
+        "[data-e2e=collapsed-following-avatar-stack]"
+      ]);
       // A new story swaps the Following tab's icon for the author's avatar (on every page but Following
       // itself). Hide the avatar and draw a plain follow icon in its place.
       var icon = "[data-e2e=nav-following] [class*='--DivIconWithRedDotContainer']";
