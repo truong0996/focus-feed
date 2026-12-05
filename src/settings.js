@@ -127,6 +127,8 @@ globalThis.FOCUS_SITES = [
         hint: "LIVE rooms you open from a profile or link still work." },
       { key: "ttStories",   label: "Hide Stories",                          def: false },
       { key: "ttSuggested", label: "Hide Suggested accounts",               def: true },
+      { key: "ttSideFollowing", label: "Hide Following accounts & story avatars (left sidebar)", def: false,
+        hint: "When someone posts a story, the Following tab keeps its icon instead of their avatar." },
       { key: "ttUpsells",   label: "Hide Get Coins, Get App & Shop",        def: true }
     ]
   },
