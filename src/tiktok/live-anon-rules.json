@@ -8,7 +8,7 @@
       "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
     },
     "condition": {
-      "regexFilter": "^https://[^/]+\\.tiktok\\.com/webcast/(room/(enter|leave)|im/fetch)/",
+      "urlFilter": "||tiktok.com/webcast/room/enter/",
       "resourceTypes": ["xmlhttprequest"]
     }
   },
@@ -21,7 +21,85 @@
       "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
     },
     "condition": {
-      "regexFilter": "^wss://[^/]+\\.tiktok\\.com/webcast/im/",
+      "urlFilter": "||tiktok.com/webcast/room/leave/",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "urlFilter": "||tiktok.com/webcast/room/check_alive/",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "urlFilter": "||tiktok.com/webcast/room/in_room_banner/",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "urlFilter": "||tiktok.com/webcast/room/quick_chat_list/",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "urlFilter": "||tiktok.com/webcast/im/fetch/",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "urlFilter": "||tiktok.com/webcast/linkmic_multi_guest/webapp/audience_room_enter_backup/",
+      "resourceTypes": ["xmlhttprequest"]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [{ "header": "cookie", "operation": "remove" }],
+      "responseHeaders": [{ "header": "set-cookie", "operation": "remove" }]
+    },
+    "condition": {
+      "urlFilter": "||tiktok.com/webcast/im/",
       "resourceTypes": ["websocket"]
     }
   }

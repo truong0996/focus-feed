@@ -122,7 +122,7 @@ globalThis.FOCUS_SITES = [
       { key: "ttStorySeen", label: "View stories anonymously", def: true,
         hint: "People won't see you in their story viewer list." },
       { key: "ttLiveAnon",  label: "Watch LIVE anonymously", def: true,
-        hint: "Enters LIVE rooms as a guest: no \"joined\" message and you're not in the viewer list. Turn it off to chat, like or send gifts." },
+        hint: "Enters LIVE rooms as a guest: others only see an anonymous guest and you're not in the viewer list (TikTok still prints a local \"joined\" line on your own screen). Turn it off to chat, like or send gifts." },
       { key: "ttFollowing", label: "Open the Following feed instead of For You", def: false },
       { key: "ttExplore",   label: "Hide Explore (tab & page)",             def: true },
       { key: "ttLive",      label: "Hide LIVE (tab & page)",                def: false,
