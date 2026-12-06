@@ -43,6 +43,8 @@ globalThis.FOCUS_SITES = [
       { key: "ytRelated",      label: "Hide Up Next / related videos",          def: false },
       { key: "ytEndCards",     label: "Hide end-screen video suggestions",      def: true },
       { key: "ytComments",     label: "Hide comments",                          def: false },
+      { key: "ytInterruptToast", label: "Hide \"Experiencing interruptions?\" pop-up", def: true,
+        hint: "YouTube shows it when it slows playback down for ad-block users. Hiding it doesn't remove the delay." },
       { key: "ytSidebar",      label: "Hide sidebar extras (Explore, More from YouTube…)", def: false },
       { key: "ytThumbs",       label: "Thumbnails", type: "select", def: "show",
         options: [["show", "Show"], ["blur", "Blur"], ["hide", "Hide"]] },

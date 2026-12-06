@@ -60,6 +60,11 @@
       css += ".ytp-ce-element,.ytp-endscreen-content,.ytp-fullscreen-grid,.ytp-autonav-endscreen-upnext-container{display:none!important}";
     }
     if (on("ytComments")) css += "ytd-watch-flexy ytd-comments#comments,ytd-comments{display:none!important}";
+    if (on("ytInterruptToast")) {
+      // Not display:none: the snackbar must keep running its own close timer and transitions,
+      // or the next snackbar ("Saved to Watch later", ...) could queue up behind it.
+      css += "snackbar-container:has(snackbar-view-model[data-focus-yt-interrupt]){opacity:0!important;pointer-events:none!important}";
+    }
     if (on("ytSidebar")) {
       // Guide sections: 1 Home/Shorts, 2 Subscriptions, 3 You, 4 Explore, 5 More from YouTube, 6 Report history.
       // Keep the first three, drop the rest and the footer links.
@@ -136,6 +141,48 @@
     return !!clean;
   }
 
+  // ---------------------------------------------------------------- "Experiencing interruptions?" toast
+  // When YouTube's server throttles playback (its anti-adblock delay) it sends a "snackbar message" in
+  // the media stream, and the player turns that into this toast while it's buffering. The text is
+  // baked into the player's localised base.js and the rendered snackbar carries no link or other
+  // marker, so the text is the only thing to key on. Only the snackbar container is observed; the CSS
+  // in buildCss() does the hiding.
+  var INTERRUPT_TEXTS = ["Experiencing interruptions?", "Bạn đang gặp sự cố gây gián đoạn?"];
+  var snackbarHost = null, snackbarObserver = null, snackbarFinder = null;
+
+  function markInterruptToasts() {
+    var bars = snackbarHost.querySelectorAll("snackbar-view-model");
+    for (var i = 0; i < bars.length; i++) {
+      var text = bars[i].textContent;
+      var hit = INTERRUPT_TEXTS.some(function (t) { return text.indexOf(t) !== -1; });
+      bars[i].toggleAttribute("data-focus-yt-interrupt", hit);
+    }
+  }
+
+  function watchSnackbars() {
+    if (snackbarHost && snackbarHost.isConnected) return true;
+    var host = document.querySelector("snackbar-container");
+    if (!host) return false;
+    snackbarHost = host;
+    if (snackbarObserver) snackbarObserver.disconnect();
+    snackbarObserver = new MutationObserver(markInterruptToasts);
+    snackbarObserver.observe(host, { childList: true, subtree: true, characterData: true });
+    markInterruptToasts();
+    return true;
+  }
+
+  // The container is created by the app shell after document_start: watch the document only until
+  // it shows up, then hand over to the narrow observer above.
+  function findSnackbarHost() {
+    if (watchSnackbars() || snackbarFinder) return;
+    snackbarFinder = new MutationObserver(function () {
+      if (!watchSnackbars()) return;
+      snackbarFinder.disconnect();
+      snackbarFinder = null;
+    });
+    snackbarFinder.observe(document.documentElement, { childList: true, subtree: true });
+  }
+
   // ---------------------------------------------------------------- picture-in-picture
   function mainVideo() {
     var vids = [].slice.call(document.querySelectorAll("video")).filter(function (v) {
@@ -208,6 +255,7 @@
     updateCss();
     if (leaveMix()) return;
     maybeRedirectHome();
+    findSnackbarHost();
     ensurePipButton();
     updateAutoPip();
   }
@@ -234,6 +282,7 @@
     // Mixes YouTube enters without a link click (e.g. from a playlist panel or a script) end up here.
     if (leaveMix()) return;
     maybeRedirectHome();
+    findSnackbarHost();
     ensurePipButton();
     updateAutoPip();
   });
