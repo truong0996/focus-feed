@@ -20,7 +20,8 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 | `src/twitch/` | `worker.js` (source injected into Twitch's player worker: splices ad segments out of the HLS playlist using a backup session), `page.js` (MAIN, wraps `window.Worker`, passes GQL headers), `content.js` (isolated, CSS, Following redirect, points claim). |
 | `src/reddit/` | `content.js` (isolated, CSS + styles injected into the nav/search shadow roots, Following tab, Popular/News/Explore page block). |
 | `src/youtube/` | `content.js` (isolated, CSS + redirects + PiP), `page.js` (MAIN, strips Mixes from `yt-navigate`). |
-| `src/ytmusic/` | `page.js` (MAIN, original YTM Premium UX code, keep as is), `bridge.js` (settings → localStorage). |
+| `src/ytmusic/` | `page.js` (MAIN, original YTM Premium UX code, keep as is), `bridge.js` (settings → localStorage), `lyrics.js` (isolated, Traditional → Simplified Chinese lyrics in the Lyrics tab and Better Lyrics). |
+| `src/vendor/` | Third-party code: `opencc-t2cn.js` (OpenCC JS, MIT, Traditional → Simplified; license next to it). |
 | `src/background.js` | Service worker (`importScripts("settings.js")`), Facebook tab keepalive, TikTok LIVE ruleset on/off. |
 | `popup/` | Vertical site tabs, built from `FOCUS_SITES`. |
 

@@ -24,10 +24,11 @@ changes apply without reloading the page.
   thumbnail blur, videos per row, grayscale, Picture-in-Picture button and auto PiP; optional block or
   Subscriptions instead of Home.
 - **YouTube Music** (free account): pairs music videos with their song versions like Premium, and plays the
-  songs. Ads, downloads and background play are out of scope.
+  songs; shows Traditional Chinese lyrics in Simplified (also in Better Lyrics). Ads, downloads and background
+  play are out of scope.
 
-It replaces ESUIT, Disable FB Auto-Refresh, Antigram, Reddit Promoted Ad Blocker, Twitch Adblock, YTM Premium UX
-and a few small YouTube extensions; disable those if you have them, so they don't fight over the same page.
+It replaces ESUIT, Disable FB Auto-Refresh, Antigram, Reddit Promoted Ad Blocker, Twitch Adblock, YTM Premium UX,
+Better Lyrics Simplified Chinese Companion and a few small YouTube extensions; disable those if you have them, so they don't fight over the same page.
 Ads that uBlock Origin already handles (X promoted posts, most of Reddit, TikTok feed ads) are left to it.
 
 ## Install

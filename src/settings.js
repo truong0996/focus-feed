@@ -160,7 +160,9 @@ globalThis.FOCUS_SITES = [
       { key: "ytmPreferSong", label: "Play songs, not videos", def: true,
         hint: "Play the song version of tracks that have a music video. Turn off to play the videos." },
       { key: "ytmAudioOnly",  label: "Audio-only look", def: false,
-        hint: "Hide the video and show artwork. The video stream still downloads." }
+        hint: "Hide the video and show artwork. The video stream still downloads." },
+      { key: "ytmLyricsSimplified", label: "Simplified Chinese lyrics", def: true,
+        hint: "Converts Traditional Chinese lyrics to Simplified in the Lyrics tab, Better Lyrics included. Japanese and Korean lines are left alone." }
     ]
   }
 ];

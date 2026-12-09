@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "Focus Feed - Facebook, Instagram, Threads, X, Reddit, TikTok, Twitch & YouTube",
   "short_name": "Focus Feed",
-  "version": "2.8.3",
+  "version": "2.9.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqyPBvheejMW+G1onSBJ9miP8vWvWvTkY/noq0zgCIbxQnHQ1F90LN0wFY5B+OI5yIcAwzvxdYylvTysT10Pin6/Tlrdy5148fnFZkn6uiexXFZW8e+zY5zBbw2h2ajDRh3/2VLY1/ab+m7w6MOt27fd3lJaTzSCDYmh1ORL3+Qkpmuu8K7uKIw0kRiTqZYhLWO6n9ihKPnR99TdF+mEq6Kn3aGFE/vtpDYyKBYMHhGC+UVgwGeZjXe9zdY06E3h6F1XBcQtZ7gKJETv7ohZqYV3rWfiaNsLU5WxxSrZfLAIzuWW3CDkZM/92LgxU8WzI+kYjbsJzFsKBTeY/HTGd7QIDAQAB",
-  "description": "Hide ads, Reels, suggested posts and Stories on Facebook; Reels, Explore and suggestions on Instagram; ads, suggestions and For you on Threads; For you, trends, Who to follow and Grok on X; promoted posts, For You and Popular on Reddit; Explore and upsells on TikTok, with anonymous stories and LIVE; video ads (without the black screen) and recommendations on Twitch; hide Shorts, recommendations and distractions on YouTube; play songs instead of music videos on YouTube Music.",
+  "description": "Hide ads, Reels, suggested posts and Stories on Facebook; Reels, Explore and suggestions on Instagram; ads, suggestions and For you on Threads; For you, trends, Who to follow and Grok on X; promoted posts, For You and Popular on Reddit; Explore and upsells on TikTok, with anonymous stories and LIVE; video ads (without the black screen) and recommendations on Twitch; hide Shorts, recommendations and distractions on YouTube; play songs instead of music videos and show Chinese lyrics in Simplified on YouTube Music.",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
   "action": { "default_popup": "popup/popup.html", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
   "permissions": ["storage", "declarativeNetRequestWithHostAccess"],
@@ -115,7 +115,7 @@
     },
     {
       "matches": ["https://music.youtube.com/*"],
-      "js": ["src/settings.js", "src/ytmusic/bridge.js"],
+      "js": ["src/settings.js", "src/ytmusic/bridge.js", "src/vendor/opencc-t2cn.js", "src/ytmusic/lyrics.js"],
       "run_at": "document_start"
     }
   ]
