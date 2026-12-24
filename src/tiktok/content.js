@@ -1,9 +1,10 @@
 // Focus Feed - TikTok (isolated-world content script, document_start).
 //
-// Everything visual is CSS keyed on TikTok's data-e2e hooks, plus the component names inside its generated
-// class names (`css-<hash>-<build>--DivUserSkylightContainer`): the hash and build id change, the
-// `--Name` part doesn't, so those are matched with [class*='--Name']. The current page kind is mirrored
-// into <html data-focus-tt="foryou|following|explore|live|room|other"> for the per-page rules.
+// Everything visual is CSS keyed on TikTok's data-e2e hooks, its few hand-written class names
+// (user-avatar-container, user-profile-header, skylight-*) and the structure around them. The generated
+// class names (`css-<hash> <hash><n>`) are useless as hooks: since December 2026 they no longer contain
+// component names. The current page kind is mirrored into
+// <html data-focus-tt="foryou|following|explore|live|room|other"> for the per-page rules.
 // Ads in the For You feed are already removed by uBlock Origin (Lite).
 //
 // Anonymous stories and LIVE are handled by src/tiktok/page.js and the service worker (see there); this
@@ -44,8 +45,12 @@
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='#000' stroke-width='4' " +
     "stroke-linecap='round' stroke-linejoin='round'><circle cx='20' cy='15' r='7'/>" +
     "<path d='M7 41c0-7.7 5.8-13 13-13 3.4 0 6.3 1 8.5 2.8'/><path d='M43 34H30m5-5-5 5 5 5'/></svg>");
-  // Side-nav entries sit in a wrapper (a div or an h2) under the nav container.
-  function navItem(e2e) { return "[class*='--DivMainNavContainer'] > :has(a[data-e2e=" + e2e + "])"; }
+  // Side-nav entries sit in a wrapper (a div or an h2) under the nav container, which is found through its
+  // For You entry. The link itself is hidden too, in case that structure changes (it only leaves a gap).
+  function navItem(e2e) {
+    var link = "a[data-e2e=" + e2e + "]";
+    return ":has(> h2 a[data-e2e=nav-foryou]) > :has(" + link + ")," + link;
+  }
   // The page body is <main> on most pages (LIVE: #tiktok-live-main-container-id) but a div on Explore;
   // both kinds carry a main-content-* id on the feed pages.
   function blockPage(kind, text) {
@@ -67,32 +72,34 @@
       css += blockPage("live", "LIVE is hidden by Focus Feed");
     }
     if (on("ttStories")) {
-      // The Stories bar above the Following feed ("Skylight"), with its "N Stories" chip.
-      css += hide(["[class*='--DivUserSkylightContainer']"]);
+      // The Stories bar above the Following feed ("Skylight"), with its "N Stories" chip. The bar only has a
+      // skylight-* class while it loads; after that it's just the block before the first video.
+      css += hide(["[class*='skylight-']", "#column-list-container > div:first-child:has(+ article)"]);
     }
     if (on("ttSideFollowing")) {
       // Left sidebar: the "Following accounts" heading and list (with "See all") share one container. When
       // the sidebar is collapsed (narrow windows or the collapse button) it's a stack of bare avatars instead.
       css += hide([
-        "[class*='--DivUserContainer']:has(> [data-e2e=following-accounts])",
-        "[class*='--DivContainer']:has(> [data-e2e=collapsed-following-avatar-stack])",
+        "div:has(> [data-e2e=following-accounts])",
+        "div:has(> [data-e2e=collapsed-following-avatar-stack])",
         "[data-e2e=collapsed-following-avatar-stack]"
       ]);
-      // A new story swaps the Following tab's icon for the author's avatar (on every page but Following
-      // itself). Hide the avatar and draw a plain follow icon in its place.
-      var icon = "[data-e2e=nav-following] [class*='--DivIconWithRedDotContainer']";
+      // A new story swaps the Following tab's icon for the author's avatar. Hide the avatar and draw a plain
+      // follow icon in its place.
+      var icon = "[data-e2e=nav-following] div";
       css += hide([icon + " > .user-avatar-container"]);
       var url = followIcon ? followIcon.url : FALLBACK_ICON, size = followIcon ? followIcon.size + "px" : "1em";
       css += icon + ":has(> .user-avatar-container)::before{content:\"\";display:block;width:" + size + ";height:" + size +
         ";background:currentColor;-webkit-mask:" + url + " center/contain no-repeat;mask:" + url + " center/contain no-repeat}";
     }
     if (on("ttSuggested")) {
-      // Profile pages: the "Suggested accounts" carousel and the button that opens it.
-      css += hide(["[data-e2e=show-suggested-accounts]", "[class*='--DivUserCardListContainer']"]);
+      // Profile pages: the "Suggested accounts" carousel (its wrapper is always there, right below the header,
+      // and has no height until opened) and the button that opens it.
+      css += hide(["[data-e2e=show-suggested-accounts]", ".user-profile-header + div"]);
     }
     if (on("ttUpsells")) {
       css += hide([
-        "[class*='--DivSideNavUtilitiesSlot']", "[data-e2e=side-nav-utilities]", // Get Coins / Get App
+        "[data-e2e=side-nav-utilities]", // Get Coins / Get App
         "[data-e2e=LivePage-GetCoin]", navItem("nav-shop")
       ]);
     }
@@ -107,11 +114,11 @@
     styleEl.textContent = buildCss();
   }
 
-  // The plain (not "active", i.e. not on /following) Following icon, when it's showing instead of an avatar.
+  // The plain Following icon, when it's showing instead of an avatar. On /following it's the "active" variant.
   var followIconChecked = false; // once per page load
   function captureFollowIcon() {
-    if (followIconChecked || !on("ttSideFollowing")) return;
-    var svg = document.querySelector("a[data-e2e=nav-following] svg:not([class*='--StyledFollowingActiveIcon'])");
+    if (followIconChecked || !on("ttSideFollowing") || kindOf(location.pathname) === "following") return;
+    var svg = document.querySelector("a[data-e2e=nav-following] svg");
     if (!svg) return;
     followIconChecked = true;
     var copy = svg.cloneNode(true);

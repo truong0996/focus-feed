@@ -16,7 +16,7 @@ No build step, no dependencies, no tests: plain ES5-style JS loaded straight fro
 | `src/instagram/` | `content.js` (isolated, CSS keyed on `<html data-focus-ig>`), `page.js` (MAIN, story seen blocking). |
 | `src/threads/` | `content.js` (isolated, Following redirect + Trending CSS), `page.js` (MAIN, drops sponsored/suggested feed edges from GraphQL and the server-rendered first page). |
 | `src/x/` | `content.js` (isolated, CSS keyed on `data-testid` + `<html data-focus-x>`, Following tab), `page.js` (MAIN, drops timeline entries by `entryId`). |
-| `src/tiktok/` | `content.js` (isolated, CSS keyed on `data-e2e` + `[class*='--ComponentName']`, Following redirect), `page.js` (MAIN, story seen blocking), `live-anon-rules.json` (DNR ruleset: strips cookies from LIVE room enter + chat so you join as a guest). |
+| `src/tiktok/` | `content.js` (isolated, CSS keyed on `data-e2e` + structure, since class names are only hashes; Following redirect), `page.js` (MAIN, story seen blocking), `live-anon-rules.json` (DNR ruleset: strips cookies from LIVE room enter + chat so you join as a guest). |
 | `src/twitch/` | `worker.js` (source injected into Twitch's player worker: splices ad segments out of the HLS playlist using a backup session), `page.js` (MAIN, wraps `window.Worker`, passes GQL headers), `content.js` (isolated, CSS, Following redirect, points claim). |
 | `src/reddit/` | `content.js` (isolated, CSS + styles injected into the nav/search shadow roots, Following tab, Popular/News/Explore page block). |
 | `src/youtube/` | `content.js` (isolated, CSS + redirects + PiP), `page.js` (MAIN, strips Mixes from `yt-navigate`). |
