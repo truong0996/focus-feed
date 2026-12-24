@@ -45,11 +45,13 @@
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='#000' stroke-width='4' " +
     "stroke-linecap='round' stroke-linejoin='round'><circle cx='20' cy='15' r='7'/>" +
     "<path d='M7 41c0-7.7 5.8-13 13-13 3.4 0 6.3 1 8.5 2.8'/><path d='M43 34H30m5-5-5 5 5 5'/></svg>");
-  // Side-nav entries sit in a wrapper (a div or an h2) under the nav container, which is found through its
-  // For You entry. The link itself is hidden too, in case that structure changes (it only leaves a gap).
+  // Each side-nav entry sits in its own wrapper, which keeps its height when only the link is hidden. The
+  // wrapper is an h2 on For You and Explore but a plain div on other pages (profile, Following, Messages,
+  // search), so it's recognized by the "More" entry that follows it in the same list. The link itself is
+  // hidden too, in case that structure changes (it only leaves a gap).
   function navItem(e2e) {
     var link = "a[data-e2e=" + e2e + "]";
-    return ":has(> h2 a[data-e2e=nav-foryou]) > :has(" + link + ")," + link;
+    return ":has(" + link + "):has(~ * [data-e2e=nav-more-menu])," + link;
   }
   // The page body is <main> on most pages (LIVE: #tiktok-live-main-container-id) but a div on Explore;
   // both kinds carry a main-content-* id on the feed pages.
